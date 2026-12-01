@@ -32,22 +32,22 @@
   function showDetected(p, ok) {
     det.hidden = false;
     det.innerHTML = ok
-      ? `${avatarHTML(p, "av")}<div class="grow"><b>${esc(p.name)}</b><small class="muted">@${esc(p.handle)}${p.marketCap ? " · market cap " + fmtUSD(p.marketCap) : ""}</small></div><span class="badge">Terdeteksi</span>`
-      : `<div class="av ph">!</div><div class="grow"><b>Profil tidak ditemukan</b><small class="muted">Cek handle, atau isi kolom secara manual.</small></div><span class="badge off">Manual</span>`;
+      ? `${avatarHTML(p, "av")}<div class="grow"><b>${esc(p.name)}</b><small class="muted">@${esc(p.handle)}${p.topFollowers ? " · " + fmtNum(p.topFollowers) + " followers on " + PLATFORM_LABEL[p.topPlatform] : ""}</small></div><span class="badge">Detected</span>`
+      : `<div class="av ph">!</div><div class="grow"><b>Profile not found</b><small class="muted">Check the handle, or fill in the fields manually.</small></div><span class="badge off">Manual</span>`;
   }
 
   async function detect(overwrite) {
     const h = f("handle").value.trim().replace(/^@/, "");
     if (!h) return;
     const btn = document.getElementById("detect");
-    btn.textContent = "Mendeteksi…"; btn.disabled = true;
+    btn.textContent = "Detecting…"; btn.disabled = true;
     try {
       const p = await ZoraAPI.profile(h);
       if (p) { fill(p, overwrite); showDetected(p, true); } else showDetected({}, false);
     } catch (e) {
       console.warn(e); showDetected({}, false);
     } finally {
-      btn.textContent = "Deteksi"; btn.disabled = false;
+      btn.textContent = "Detect"; btn.disabled = false;
     }
   }
 
@@ -55,7 +55,7 @@
   f("handle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); detect(true); } });
   f("image").addEventListener("change", avPrevRef);
 
-  // Prefill dari halaman utama
+  // Prefill from the homepage
   const handle = (qs.get("handle") || "").replace(/^@/, "");
   if (handle) {
     fill({ handle, name: qs.get("name") || handle, avatar: qs.get("avatar") || "" }, false);
@@ -70,11 +70,11 @@
     data.handle = (data.handle || "").replace(/^@/, "").trim();
 
     const problems = [];
-    if (!data.handle) problems.push("Handle Zora wajib diisi.");
-    if (!data.name) problems.push("Nama token wajib diisi.");
-    if (!/^[A-Z0-9]{2,10}$/.test(data.symbol)) problems.push("Ticker harus 2–10 huruf/angka.");
-    if (data.wallet && !/^0x[a-fA-F0-9]{40}$/.test(data.wallet)) problems.push("Alamat wallet tidak valid.");
-    if (!data.agree) problems.push("Centang persetujuan kepemilikan.");
+    if (!data.handle) problems.push("Zora handle is required.");
+    if (!data.name) problems.push("Token name is required.");
+    if (!/^[A-Z0-9]{2,10}$/.test(data.symbol)) problems.push("Ticker must be 2–10 letters or numbers.");
+    if (data.wallet && !/^0x[a-fA-F0-9]{40}$/.test(data.wallet)) problems.push("Wallet address is not valid.");
+    if (!data.agree) problems.push("Please confirm you own this profile.");
     if (problems.length) { err.innerHTML = problems.map(esc).join("<br>"); err.hidden = false; return; }
     err.hidden = true;
 

@@ -1,6 +1,7 @@
-// Pembungkus kecil untuk Zora public API
+// Small wrapper around the Zora public API
 (function () {
   const cfg = window.ZOMO_CONFIG;
+  const PLATFORMS = ["twitter", "farcaster", "instagram", "tiktok"];
 
   async function get(path, params) {
     const url = new URL(cfg.ZORA_API + path);
@@ -12,65 +13,92 @@
     return res.json();
   }
 
-  function normalizeCoin(node) {
+  // Follower counts per linked social account
+  function socials(s) {
+    const out = {};
+    PLATFORMS.forEach((k) => {
+      const a = s && s[k];
+      if (a && a.followerCount) out[k] = { count: Number(a.followerCount), username: a.username || "" };
+    });
+    return out;
+  }
+
+  function bestPlatform(f) {
+    let best = null;
+    Object.entries(f).forEach(([k, v]) => { if (!best || v.count > best.count) best = { platform: k, count: v.count }; });
+    return best || { platform: null, count: 0 };
+  }
+
+  function normalizeCreator(node) {
     const p = node.creatorProfile || {};
-    const handle = p.handle || node.name || node.symbol || "";
+    const handle = (p.handle || node.name || "").replace(/^@/, "");
+    const followers = socials(p.socialAccounts);
+    const best = bestPlatform(followers);
+    const tw = followers.twitter && followers.twitter.username;
     return {
-      handle: handle.replace(/^@/, ""),
-      name: node.name || handle,
-      symbol: node.symbol || "",
-      address: node.address || "",
-      avatar:
-        (p.avatar && p.avatar.previewImage && (p.avatar.previewImage.medium || p.avatar.previewImage.small)) ||
-        (node.mediaContent && node.mediaContent.previewImage && (node.mediaContent.previewImage.medium || node.mediaContent.previewImage.small)) ||
-        "",
-      marketCap: Number(node.marketCap || 0),
-      volume24h: Number(node.volume24h || 0),
-      holders: Number(node.uniqueHolders || 0),
-      change24h: node.marketCapDelta24h != null && node.marketCap
-        ? (Number(node.marketCapDelta24h) / Math.max(Number(node.marketCap) - Number(node.marketCapDelta24h), 1)) * 100
-        : null,
+      handle,
+      name: ((p.socialAccounts && (p.socialAccounts.twitter || p.socialAccounts.farcaster)) || {}).displayName || handle,
+      avatar: (p.avatar && p.avatar.previewImage && (p.avatar.previewImage.medium || p.avatar.previewImage.small)) || "",
+      followers,
+      topFollowers: best.count,
+      topPlatform: best.platform,
+      twitter: tw || "",
     };
   }
 
-  // listType: MOST_VALUABLE_CREATORS | TOP_VOLUME_CREATORS_24H | NEW_CREATORS
-  async function topProfiles(listType, count) {
-    const data = await get("/explore", { listType, count });
-    const edges = (data && data.exploreList && data.exploreList.edges) || [];
-    return edges.map((e) => normalizeCoin(e.node || {})).filter((x) => x.handle);
+  // Collect a pool of Zora creators and stream them back as pages arrive.
+  // onUpdate(list) is called with the merged, de-duplicated pool after every page.
+  async function creatorPool(onUpdate) {
+    const pool = new Map();
+    const plan = cfg.CREATOR_SOURCES;
+    const emit = () => onUpdate(Array.from(pool.values()));
+    await Promise.all(plan.map(async ({ listType, pages }) => {
+      let after = null;
+      for (let i = 0; i < pages; i++) {
+        let d;
+        try { d = (await get("/explore", { listType, count: 20, after })).exploreList; } catch (e) { console.warn(e); break; }
+        (d.edges || []).forEach((e) => {
+          const c = normalizeCreator(e.node || {});
+          if (c.handle && !pool.has(c.handle)) pool.set(c.handle, c);
+        });
+        emit();
+        if (!d.pageInfo || !d.pageInfo.hasNextPage) break;
+        after = d.pageInfo.endCursor;
+      }
+    }));
+    return Array.from(pool.values());
   }
 
   async function profile(handle) {
     const data = await get("/profile", { identifier: handle });
     const p = data && data.profile;
     if (!p) return null;
-    const coin = p.creatorCoin || {};
+    const followers = socials(p.socialAccounts);
+    const best = bestPlatform(followers);
     return {
       handle: (p.handle || handle).replace(/^@/, ""),
       name: p.displayName || p.handle || handle,
       bio: p.bio || "",
       avatar: (p.avatar && (p.avatar.medium || p.avatar.small)) || "",
       website: p.website || "",
-      twitter: (p.socialAccounts && p.socialAccounts.twitter && p.socialAccounts.twitter.username) || "",
+      twitter: (followers.twitter && followers.twitter.username) || "",
       wallet: (p.publicWallet && p.publicWallet.walletAddress) || "",
-      address: coin.address || "",
-      marketCap: Number(coin.marketCap || 0),
+      followers,
+      topFollowers: best.count,
+      topPlatform: best.platform,
     };
   }
 
-  // Data contoh jika API tidak bisa diakses (diberi label "Demo" di UI)
+  // Sample data used only when the API cannot be reached (labelled "Demo" in the UI)
   const DEMO = Array.from({ length: 12 }, (_, i) => ({
     handle: "creator" + (i + 1),
     name: "Demo Creator " + (i + 1),
-    symbol: "DEMO" + (i + 1),
-    address: "",
     avatar: "",
-    marketCap: Math.round(2_000_000 / (i + 1)),
-    volume24h: Math.round(150_000 / (i + 1)),
-    holders: Math.round(9000 / (i + 1)),
-    change24h: ((i * 37) % 40) - 15,
+    followers: { twitter: { count: Math.round(900000 / (i + 1)) } },
+    topFollowers: Math.round(900000 / (i + 1)),
+    topPlatform: "twitter",
     demo: true,
   }));
 
-  window.ZoraAPI = { topProfiles, profile, DEMO };
+  window.ZoraAPI = { creatorPool, profile, DEMO, PLATFORMS };
 })();

@@ -1,27 +1,25 @@
 (function () {
+  const cfg = window.ZOMO_CONFIG;
   const rows = document.getElementById("rows");
   const notice = document.getElementById("notice");
   const moreBtn = document.getElementById("more");
-  const cache = {};
-  let current = "MOST_VALUABLE_CREATORS";
-  let showAll = false;
+  let pool = [];
+  let demo = false;
+  let platform = "all";
+  let limit = cfg.TOP_COUNT;
 
   const tokenizeHref = (p) =>
     "launch.html?" + new URLSearchParams({ handle: p.handle, name: p.name, avatar: p.avatar || "" });
 
-  async function getList(list) {
-    if (cache[list]) return cache[list];
-    try {
-      const items = await ZoraAPI.topProfiles(list, ZOMO_CONFIG.TOP_COUNT);
-      if (!items.length) throw new Error("kosong");
-      return (cache[list] = { items, demo: false });
-    } catch (e) {
-      console.warn(e);
-      return { items: ZoraAPI.DEMO, demo: true };
-    }
+  const countFor = (p) => (platform === "all" ? p.topFollowers : (p.followers[platform] || {}).count || 0);
+  const platformFor = (p) => (platform === "all" ? p.topPlatform : platform);
+
+  function ranked() {
+    return pool.filter((p) => countFor(p) > 0).sort((a, b) => countFor(b) - countFor(a));
   }
 
   function row(p, i) {
+    const pf = platformFor(p);
     return `
       <div class="tr">
         <span class="mono muted">${i + 1}</span>
@@ -29,43 +27,50 @@
           ${avatarHTML(p, "av")}
           <span class="grow"><b>${esc(p.name)}</b><small class="muted"><i class="z">Z</i>@${esc(p.handle)}${p.demo ? ' <em class="tagx">Demo</em>' : ""}</small></span>
         </a>
-        <span class="mono">${fmtUSD(p.marketCap)}</span>
-        <span class="mono hide-m">${fmtUSD(p.volume24h)}</span>
-        <span class="mono hide-m">${fmtNum(p.holders)}</span>
+        <span class="mono">${fmtNum(countFor(p))}</span>
+        <span class="hide-m pf-cell">${platformBadge(pf)}<span class="muted">${esc(PLATFORM_LABEL[pf] || "—")}</span></span>
         <a class="btn dark sm" href="${esc(tokenizeHref(p))}">Tokenize</a>
       </div>`;
   }
 
-  async function renderTable() {
-    rows.innerHTML = Array.from({ length: 10 }, () => '<div class="tr skel"></div>').join("");
-    const { items, demo } = await getList(current);
+  function renderTable() {
+    const list = ranked();
+    if (!list.length) {
+      rows.innerHTML = Array.from({ length: 10 }, () => '<div class="tr skel"></div>').join("");
+      moreBtn.hidden = true;
+      return;
+    }
+    rows.innerHTML = list.slice(0, limit).map(row).join("");
+    moreBtn.hidden = list.length <= limit || limit >= cfg.TOP_COUNT_MORE;
     notice.hidden = !demo;
-    if (demo) notice.textContent = "Tidak bisa memuat data live dari Zora saat ini — menampilkan data demo.";
-    const list = showAll ? items : items.slice(0, 10);
-    rows.innerHTML = list.map(row).join("");
-    moreBtn.hidden = showAll || items.length <= 10;
   }
 
-  function renderPreview(items) {
-    document.getElementById("pv-list").innerHTML = items.slice(0, 7).map((p, i) => `
+  function renderSide() {
+    const list = pool.filter((p) => p.topFollowers > 0).sort((a, b) => b.topFollowers - a.topFollowers);
+    document.getElementById("pv-list").innerHTML = list.slice(0, 7).map((p, i) => `
       <a class="pv-item${i === 0 ? " on" : ""}" href="${esc(tokenizeHref(p))}">
         ${avatarHTML(p, "av xs")}
         <span class="grow"><b>${esc(p.name)}</b><small class="muted">@${esc(p.handle)}</small></span>
-        <span class="mono muted">${fmtUSD(p.marketCap)}</span>
+        <span class="mono muted">${fmtNum(p.topFollowers)}</span>
       </a>`).join("");
 
-    const first = items[0];
+    const first = list[0];
     if (first) {
       document.getElementById("det-row").innerHTML = `
         ${avatarHTML(first, "av")}
-        <div class="grow"><b>${esc(first.name)}</b><small class="muted">@${esc(first.handle)} · ${fmtNum(first.holders)} holders</small></div>
-        <span class="badge">Terdeteksi</span>`;
+        <div class="grow"><b>${esc(first.name)}</b><small class="muted">@${esc(first.handle)} · ${fmtNum(first.topFollowers)} followers</small></div>
+        <span class="badge">Detected</span>`;
     }
-    const sumM = items.reduce((a, p) => a + p.marketCap, 0);
-    const sumH = items.reduce((a, p) => a + p.holders, 0);
-    document.getElementById("stat-mcap").textContent = fmtUSD(sumM);
-    document.getElementById("stat-holders").textContent = fmtNum(sumH);
-    document.getElementById("stat-avatars").innerHTML = items.slice(0, 6).map((p) => avatarHTML(p, "av xs")).join("");
+    const top = list.slice(0, cfg.TOP_COUNT_MORE);
+    document.getElementById("stat-reach").textContent = fmtNum(top.reduce((a, p) => a + p.topFollowers, 0));
+    document.getElementById("stat-count").textContent = pool.length;
+    document.getElementById("stat-avatars").innerHTML = list.slice(0, 6).map((p) => avatarHTML(p, "av xs")).join("");
+  }
+
+  function update(list) {
+    pool = list;
+    renderTable();
+    renderSide();
   }
 
   function drawCandles() {
@@ -94,14 +99,20 @@
   document.querySelectorAll(".sec-head .seg button").forEach((b) =>
     b.addEventListener("click", () => {
       document.querySelectorAll(".sec-head .seg button").forEach((x) => x.classList.toggle("on", x === b));
-      current = b.dataset.list;
+      platform = b.dataset.pf;
+      limit = cfg.TOP_COUNT;
       renderTable();
     })
   );
-  moreBtn.addEventListener("click", () => { showAll = true; renderTable(); });
-  document.querySelectorAll("[data-full]").forEach((a) => a.addEventListener("click", () => { showAll = true; renderTable(); }));
+  moreBtn.addEventListener("click", () => { limit = cfg.TOP_COUNT_MORE; renderTable(); });
 
   drawCandles();
   renderTable();
-  getList("MOST_VALUABLE_CREATORS").then((r) => renderPreview(r.items));
+  ZoraAPI.creatorPool(update).then((list) => {
+    if (!list.some((p) => p.topFollowers > 0)) {
+      demo = true;
+      notice.textContent = "Live Zora data is unavailable right now — showing demo data.";
+      update(ZoraAPI.DEMO);
+    }
+  });
 })();

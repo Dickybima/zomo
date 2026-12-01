@@ -138,7 +138,7 @@ h6{font:600 11px/1 var(--mono);letter-spacing:.12em;color:var(--dim);margin:0 0 
 
 /* TABLE */
 .notice{background:#1f1a0b;border:1px solid #4a3a10;color:#f5d27a;padding:10px 14px;border-radius:12px;font-size:13px}
-.tr{display:grid;grid-template-columns:44px minmax(0,2.4fr) 1fr 1fr 1fr 110px;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:44px minmax(0,2.6fr) 1fr 1fr 110px;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid var(--line)}
 .tr>:last-child{justify-self:end}
 .th{font-size:11px;letter-spacing:.1em;color:var(--dim);padding:10px 8px}
 .tr.skel{height:69px;background:linear-gradient(90deg,transparent,var(--bg2),transparent);background-size:200% 100%;animation:sh 1.2s infinite}
@@ -148,6 +148,12 @@ h6{font:600 11px/1 var(--mono);letter-spacing:.12em;color:var(--dim);margin:0 0 
 .who small{display:flex;align-items:center;gap:5px;font-size:13px}
 .who:hover b{text-decoration:underline}
 .z{font-style:normal;width:13px;height:13px;border-radius:50%;background:var(--zora);color:#fff;font:800 8px Inter;display:inline-grid;place-items:center}
+.pf-cell{display:flex;align-items:center;gap:8px;font-size:14px}
+.pf{font-style:normal;min-width:20px;height:20px;padding:0 4px;border-radius:6px;display:inline-grid;place-items:center;font:700 10px Inter;color:#fff;background:#27272a}
+.pf-twitter{background:#000;border:1px solid #3f3f46;font-size:11px}
+.pf-farcaster{background:#855dcd}
+.pf-instagram{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
+.pf-tiktok{background:#111;border:1px solid #25f4ee}
 .link-more{display:block;margin:28px auto 0;background:none;border:0;color:var(--muted);font:500 14px Inter;cursor:pointer}
 .link-more:hover{color:var(--text)}
 .empty{border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);padding:48px 16px;text-align:center}
@@ -219,7 +225,7 @@ label.check input{width:auto;margin-top:3px;accent-color:#fff}
   .preview{transform:none;margin-top:48px}
   .bento{grid-template-columns:1fr}.tile,.tile.span2,.tile:last-child{grid-column:span 1}
   .tile{padding:24px}
-  .tr{grid-template-columns:28px minmax(0,1fr) 80px 92px}
+  .tr{grid-template-columns:24px minmax(0,1fr) 64px 92px}
   .hide-m{display:none}
   .steps,.row2{grid-template-columns:1fr}
   .cols{gap:48px}

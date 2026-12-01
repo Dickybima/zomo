@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zomo — Launch Profil</title>
+  <title>Zomo — Launch your profile</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -14,10 +14,9 @@
     <div class="nav-in">
       <a class="brand" href="index.html"><span class="logo">Z</span>ZOMO</a>
       <nav class="links">
-        <a href="index.html">Beranda</a>
+        <a href="index.html">Home</a>
         <a href="index.html#top-profiles">Explore</a>
         <a class="active" href="launch.html">Launch</a>
-        <a href="https://montramarkets.xyz/" target="_blank" rel="noopener">Montra Markets</a>
       </nav>
       <div class="nav-r">
         <span class="chip"><span class="chain-dot"></span>Elysium</span>
@@ -26,86 +25,86 @@
   </header>
 
   <main class="create">
-    <h1 class="mid">Launch token profil kamu</h1>
-    <p class="muted lead-s">Deteksi dari profil <b>@zora</b> kamu, atur setiap kolom, lalu luncurkan di <b>Montra Markets</b> pada jaringan Elysium. Wallet kamu yang menandatangani transaksi. Tidak ada yang dititipkan.</p>
+    <h1 class="mid">Launch your profile token</h1>
+    <p class="muted lead-s">Detect it from your <b>@zora</b> profile, tune every field, then launch on <b>Montra Markets</b> on the Elysium network. Your wallet signs the transaction. Nothing is custodied.</p>
 
     <form id="form" class="steps" novalidate>
       <!-- STEP 1 -->
       <section class="panel">
-        <div class="step-h"><span class="n">1</span>PROFIL KAMU</div>
+        <div class="step-h"><span class="n">1</span>YOUR PROFILE</div>
         <div class="seg sm"><span class="on">@zora</span></div>
-        <p class="muted small">Masukkan handle Zora lalu klik Deteksi. Nama, avatar, bio, dan wallet diambil langsung dari Zora. Semua tetap bisa diubah sebelum launch.</p>
+        <p class="muted small">Drop your Zora handle and detect your profile. We pull your name, avatar, bio and wallet straight from Zora. Everything stays editable before you launch.</p>
 
         <label>Handle
           <div class="inp-group">
             <span class="pre">@</span>
-            <input name="handle" required placeholder="handle zora" autocomplete="off">
-            <button type="button" id="detect" class="btn dark sm">Deteksi</button>
+            <input name="handle" required placeholder="zora handle" autocomplete="off">
+            <button type="button" id="detect" class="btn dark sm">Detect</button>
           </div>
         </label>
         <div id="det" class="det-row" hidden></div>
 
-        <label>Nama tampilan (opsional)
+        <label>Display name (optional)
           <input name="displayName" maxlength="60">
         </label>
-        <label>Bio (opsional)
+        <label>Bio (optional)
           <textarea name="bio" rows="4" maxlength="500"></textarea>
         </label>
-        <p class="muted small">Deteksi mengisi kolom ini dari Zora, atau ketik manual. Atur nama token, ticker, dan avatar di panel kanan, lalu launch.</p>
+        <p class="muted small">Detect fills these from Zora, or type them in by hand. Set the token name, ticker and avatar on the right, then launch.</p>
       </section>
 
       <!-- STEP 2 -->
       <section class="panel">
-        <div class="step-h"><span class="n">2</span>REVIEW &amp; LAUNCH</div>
+        <div class="step-h"><span class="n">2</span>REVIEW AND LAUNCH</div>
 
-        <label>Launch di</label>
+        <label>Launch on</label>
         <div class="seg full"><span class="on"><span class="chain-dot"></span>Elysium · Montra Markets</span></div>
         <input type="hidden" name="chain" value="elysium">
 
         <div class="avatar-row">
           <div id="av-prev" class="av lg ph">?</div>
-          <label class="grow">Avatar (URL gambar)
+          <label class="grow">Avatar (image URL)
             <input name="image" type="url" placeholder="https://…">
-            <small class="muted">PNG/JPG. Otomatis terisi dari avatar Zora.</small>
+            <small class="muted">PNG/JPG. Filled in automatically from your Zora avatar.</small>
           </label>
         </div>
 
         <div class="row2">
-          <label>Nama token
-            <input name="name" required maxlength="40" placeholder="mis. Jesse Coin">
+          <label>Token name
+            <input name="name" required maxlength="40" placeholder="e.g. Jesse Coin">
           </label>
           <label>Ticker
             <div class="inp-group"><span class="pre">$</span><input name="symbol" required maxlength="10" placeholder="JESSE" class="upper"></div>
           </label>
         </div>
-        <label>Kalimat singkat (hook)
-          <input name="description" maxlength="120" placeholder="Satu kalimat tentang token kamu">
+        <label>One-line hook
+          <input name="description" maxlength="120" placeholder="One sentence about your token">
         </label>
         <div class="row2">
-          <label>X / Twitter (opsional)
+          <label>X / Twitter (optional)
             <input name="twitter" placeholder="@username">
           </label>
-          <label>Website (opsional)
+          <label>Website (optional)
             <input name="website" placeholder="https://…">
           </label>
         </div>
-        <label>Wallet creator di Elysium (alamat publik)
+        <label>Creator wallet on Elysium (public address)
           <input name="wallet" placeholder="0x…" autocomplete="off">
-          <small class="muted">Terisi dari wallet publik Zora — pastikan alamat ini milikmu di Elysium.</small>
+          <small class="muted">Filled from your public Zora wallet — make sure you control this address on Elysium.</small>
         </label>
 
         <dl class="facts">
-          <div><dt>Jaringan</dt><dd>Elysium</dd></div>
+          <div><dt>Network</dt><dd>Elysium</dd></div>
           <div><dt>Platform</dt><dd>Montra Markets</dd></div>
-          <div><dt>Sumber profil</dt><dd>Zora</dd></div>
+          <div><dt>Profile source</dt><dd>Zora</dd></div>
         </dl>
 
-        <p class="warn">Jangan pernah memasukkan seed phrase atau private key di formulir mana pun.</p>
-        <label class="check"><input type="checkbox" name="agree"> Saya pemilik profil ini atau memiliki izin untuk men-tokenize-nya.</label>
+        <p class="warn">Never enter a seed phrase or private key into any form.</p>
+        <label class="check"><input type="checkbox" name="agree"> I own this profile or have permission to tokenize it.</label>
 
         <p id="err" class="err" hidden></p>
-        <button class="btn white lg full" type="submit">Launch profil di Montra Markets →</button>
-        <p class="muted small center">Kamu akan diarahkan ke montramarkets.xyz untuk menyelesaikan peluncuran.</p>
+        <button class="btn white lg full" type="submit">Launch profile on Montra Markets →</button>
+        <p class="muted small center">You'll be redirected to montramarkets.xyz to complete the launch.</p>
       </section>
     </form>
   </main>
@@ -113,15 +112,15 @@
   <div id="modal" class="modal" hidden>
     <div class="box">
       <div class="spinner"></div>
-      <h3>Mengalihkan ke Montra Markets…</h3>
+      <h3>Redirecting to Montra Markets…</h3>
       <p class="muted" id="modal-sum"></p>
-      <a id="go" class="btn white">Lanjutkan sekarang</a>
+      <a id="go" class="btn white">Continue now</a>
     </div>
   </div>
 
   <footer class="footer slim">
     <div class="foot-legal">
-      <p>Zomo adalah antarmuka pihak ketiga yang independen dan bukan produk resmi Zora. Transaksi bisa tidak dapat dibatalkan dan token bisa kehilangan seluruh nilainya.</p>
+      <p>Zomo is an independent, third-party interface and not an official Zora product. Transactions may be irreversible and tokens can lose all value.</p>
       <p>© 2026 Zomo</p>
     </div>
   </footer>

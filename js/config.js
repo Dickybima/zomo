@@ -1,13 +1,20 @@
-// Konfigurasi utama proyek Zomo
+// Zomo configuration
 window.ZOMO_CONFIG = {
-  // Tujuan peluncuran token: Montra Markets (jaringan Elysium). Data formulir dikirim sebagai query string.
+  // Token launch destination: Montra Markets (Elysium network). Form data is sent as a query string.
   LAUNCH_URL: "https://montramarkets.xyz",
 
-  // Zora public API (dipakai oleh @zoralabs/coins-sdk)
+  // Zora public API (the same one used by @zoralabs/coins-sdk)
   ZORA_API: "https://api-sdk.zora.engineering",
-  // Opsional: isi API key Zora jika punya (zora.co/settings/developer)
+  // Optional: your Zora API key for higher rate limits
   ZORA_API_KEY: "",
 
-  // Jumlah profil yang ditampilkan di halaman utama
-  TOP_COUNT: 24,
+  // Where the creator pool comes from (20 creators per page). It is then ranked by followers.
+  CREATOR_SOURCES: [
+    { listType: "MOST_VALUABLE_CREATORS", pages: 5 },
+    { listType: "TOP_VOLUME_CREATORS_24H", pages: 2 },
+  ],
+
+  // Rows shown in the Top profiles table before "Show more"
+  TOP_COUNT: 10,
+  TOP_COUNT_MORE: 50,
 };
