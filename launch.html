@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zomo — Formulir Tokenize</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="dot"></span>Zomo</a>
+    <a class="btn ghost" href="index.html">← Top profil</a>
+  </header>
+
+  <main class="wrap narrow">
+    <div id="profile" class="profile"></div>
+
+    <form id="form" class="form" novalidate>
+      <h1>Formulir peluncuran token</h1>
+      <p class="muted">Lengkapi detail token. Setelah dikirim, kamu akan diarahkan ke Montra Markets untuk menyelesaikan peluncuran.</p>
+
+      <label>Handle Zora
+        <input name="handle" required placeholder="mis. jessepollak">
+      </label>
+      <div class="row">
+        <label>Nama token
+          <input name="name" required maxlength="40" placeholder="mis. Jesse Coin">
+        </label>
+        <label>Simbol / ticker
+          <input name="symbol" required maxlength="10" placeholder="mis. JESSE" style="text-transform:uppercase">
+        </label>
+      </div>
+      <label>Deskripsi
+        <textarea name="description" rows="3" maxlength="500" placeholder="Ceritakan tentang token ini"></textarea>
+      </label>
+      <div class="row">
+        <label>Total supply
+          <input name="supply" type="number" min="1" step="1" value="1000000000">
+        </label>
+        <label>Jaringan
+          <select name="chain">
+            <option value="base" selected>Base</option>
+            <option value="zora">Zora Network</option>
+            <option value="ethereum">Ethereum</option>
+          </select>
+        </label>
+      </div>
+      <label>URL gambar / logo
+        <input name="image" type="url" placeholder="https://…">
+      </label>
+      <div class="row">
+        <label>Website
+          <input name="website" type="url" placeholder="https://…">
+        </label>
+        <label>X / Twitter
+          <input name="twitter" placeholder="@username">
+        </label>
+      </div>
+      <label>Alamat wallet creator (publik)
+        <input name="wallet" placeholder="0x…" pattern="^0x[a-fA-F0-9]{40}$">
+      </label>
+      <p class="warn">Jangan pernah memasukkan seed phrase atau private key di formulir mana pun.</p>
+      <label class="check"><input type="checkbox" name="agree" required> Saya pemilik profil ini atau memiliki izin untuk men-tokenize-nya.</label>
+
+      <p id="err" class="err" hidden></p>
+      <button class="btn big" type="submit">Luncurkan token di Montra Markets →</button>
+    </form>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="box">
+      <div class="spinner"></div>
+      <h2>Mengalihkan ke Montra Markets…</h2>
+      <p class="muted" id="modal-sum"></p>
+      <a id="go" class="btn">Lanjutkan sekarang</a>
+    </div>
+  </div>
+
+  <footer class="foot">Zomo adalah proyek independen dan tidak berafiliasi dengan Zora.</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/launch.js"></script>
+</body>
+</html>

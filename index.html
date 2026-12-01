@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zomo — Tokenize Zora Profile</title>
+  <meta name="description" content="Pilih profil Zora teratas, isi formulir, dan luncurkan token di Montra Markets.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="dot"></span>Zomo</a>
+    <a class="btn ghost" href="launch.html">Tokenize profil lain →</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Tokenize profil Zora kamu</h1>
+      <p>Pilih creator dari daftar profil Zora teratas, lengkapi formulir, lalu luncurkan token di <strong>Montra Markets</strong>.</p>
+      <form id="search" class="search">
+        <input id="q" placeholder="Cari handle Zora, mis. jessepollak" autocomplete="off">
+        <button class="btn">Tokenize</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="bar">
+        <h2>Top Profil Zora</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-list="MOST_VALUABLE_CREATORS">Market cap</button>
+          <button class="tab" data-list="TOP_VOLUME_CREATORS_24H">Volume 24j</button>
+          <button class="tab" data-list="NEW_CREATORS">Terbaru</button>
+        </div>
+      </div>
+      <p id="notice" class="notice" hidden></p>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="foot">Zomo adalah proyek independen dan tidak berafiliasi dengan Zora. Data profil dari Zora public API.</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
