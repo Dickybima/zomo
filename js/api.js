@@ -50,6 +50,9 @@
       name: p.displayName || p.handle || handle,
       bio: p.bio || "",
       avatar: (p.avatar && (p.avatar.medium || p.avatar.small)) || "",
+      website: p.website || "",
+      twitter: (p.socialAccounts && p.socialAccounts.twitter && p.socialAccounts.twitter.username) || "",
+      wallet: (p.publicWallet && p.publicWallet.walletAddress) || "",
       address: coin.address || "",
       marketCap: Number(coin.marketCap || 0),
     };

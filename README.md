@@ -2,10 +2,10 @@
 
 Situs statis untuk men-tokenize profil Zora:
 
-1. **Halaman utama (`index.html`)** — menampilkan top profil Zora (market cap, volume 24 jam, terbaru) dari Zora public API, plus kolom pencarian handle.
-2. **Klik profil → formulir (`launch.html`)** — data profil (nama, avatar, bio) otomatis terisi; pengguna melengkapi nama token, simbol, supply, jaringan, dll.
+1. **Halaman utama (`index.html`)** — hero + preview aplikasi, grid fitur, tabel **Top profil** Zora (market cap / volume 24j / terbaru, data live dari Zora public API) dengan tombol **Tokenize**, CTA, dan footer.
+2. **Klik Tokenize → formulir dua langkah (`launch.html`)** — (1) Profil: handle + tombol Deteksi yang mengambil nama, avatar, bio, X, website, dan wallet dari Zora; (2) Review & launch: nama token, ticker, hook, avatar, wallet Elysium.
 3. **Luncurkan** — formulir mengarahkan ke **https://montramarkets.xyz** (jaringan **Elysium**) dengan data token sebagai query string
-   (`?source=zomo&zora=<handle>&handle=…&name=…&symbol=…&supply=…&chain=elysium&image=…&description=…&website=…&twitter=…&wallet=…`).
+   (`?source=zomo&zora=<handle>&handle=…&displayName=…&bio=…&name=…&symbol=…&chain=elysium&image=…&description=…&website=…&twitter=…&wallet=…`).
 
 ## Menjalankan lokal
 

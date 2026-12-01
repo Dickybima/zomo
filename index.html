@@ -3,41 +3,192 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zomo — Tokenize Zora Profile</title>
-  <meta name="description" content="Pilih profil Zora teratas, isi formulir, dan luncurkan token di Montra Markets.">
+  <title>Zomo — Tokenize Profil Zora</title>
+  <meta name="description" content="Tokenize profil Zora kamu dan luncurkan di Montra Markets, jaringan Elysium.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="index.html"><span class="dot"></span>Zomo</a>
-    <a class="btn ghost" href="launch.html">Tokenize profil lain →</a>
+    <div class="nav-in">
+      <a class="brand" href="index.html"><span class="logo">Z</span>ZOMO</a>
+      <nav class="links">
+        <a class="active" href="index.html">Beranda</a>
+        <a href="#top-profiles">Explore</a>
+        <a href="#top-profiles" data-full>Leaderboard</a>
+        <a href="launch.html">Launch</a>
+        <a href="https://montramarkets.xyz/" target="_blank" rel="noopener">Montra Markets</a>
+      </nav>
+      <div class="nav-r">
+        <span class="chip"><span class="chain-dot"></span>Elysium</span>
+        <a class="btn white" href="launch.html">Launch profil</a>
+      </div>
+    </div>
   </header>
 
-  <main class="wrap">
+  <main>
+    <!-- HERO -->
     <section class="hero">
-      <h1>Tokenize profil Zora kamu</h1>
-      <p>Pilih creator dari daftar profil Zora teratas, lengkapi formulir, lalu luncurkan token di <strong>Montra Markets</strong> di jaringan Elysium.</p>
-      <form id="search" class="search">
-        <input id="q" placeholder="Cari handle Zora, mis. jessepollak" autocomplete="off">
-        <button class="btn">Tokenize</button>
-      </form>
+      <a class="pill" href="launch.html"><span class="chain-dot"></span>Sekarang live di Montra Markets · Elysium <span>→</span></a>
+      <h1 class="grad">Profil Zora kamu.<br>Sekarang jadi token.</h1>
+      <p class="lead">Tokenize profil <b>@zora</b> kamu dan luncurkan di <b>Montra Markets</b> pada jaringan Elysium. Cepat, sederhana, dan wallet kamu yang menandatangani.</p>
+      <div class="hero-cta">
+        <a class="btn white lg" href="launch.html">Launch profil kamu</a>
+        <a class="btn dark lg" href="#top-profiles">Explore profil <span>→</span></a>
+      </div>
+
+      <!-- App preview -->
+      <div class="preview">
+        <div class="win-bar"><i></i><i></i><i></i><span class="url">zomo.app/you</span></div>
+        <div class="win">
+          <aside class="pv-list">
+            <h6>TOP PROFILES</h6>
+            <div id="pv-list"></div>
+          </aside>
+          <div class="pv-chart">
+            <div class="pv-head">
+              <div class="pv-coin">
+                <div class="av ph sq">Y</div>
+                <div><b>You</b> <span class="mono muted">$YOU</span> <span class="tagx">Preview</span><small class="muted">profil kamu · token kamu</small></div>
+              </div>
+              <div class="pv-price"><b class="mono">$84,219</b><small class="up mono">▲ 212.4% · 24h</small></div>
+            </div>
+            <div class="tf mono"><span>5M</span><span>15M</span><span class="on">1H</span><span>4H</span><span>1D</span><span>ALL</span><em>Elysium · Montra</em></div>
+            <svg id="candles" viewBox="0 0 560 260" preserveAspectRatio="none"></svg>
+          </div>
+          <aside class="pv-trade">
+            <div class="seg"><span class="on">Buy</span><span>Sell</span></div>
+            <label class="muted">Amount</label>
+            <div class="amt mono">2.50 <span>LAVA</span></div>
+            <div class="quick mono"><span>0.1</span><span>0.5</span><span>1</span><span>Max</span></div>
+            <div class="kv"><span>Kamu terima</span><b class="mono">296,812 YOU</b></div>
+            <div class="kv"><span>Price impact</span><b class="mono">0.84%</b></div>
+            <a class="btn green" href="launch.html">Buy $YOU</a>
+            <h6>LIVE TRADES</h6>
+            <div class="trades mono">
+              <div><span>0x7a…9fQa</span><b class="up">+3.20</b></div>
+              <div><span>0xB4…Lr2c</span><b class="up">+0.85</b></div>
+              <div><span>0x9p…Wk1d</span><b class="down">−1.40</b></div>
+              <div><span>0xF2…Qe8n</span><b class="up">+0.25</b></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="brands">
+        <span><i class="b-ic">Z</i>Zora</span>
+        <span><i class="b-ic el">E</i>Elysium</span>
+        <span><i class="b-ic mt">M</i>Montra Markets</span>
+        <span><i class="b-ic">B</i>Base</span>
+      </div>
     </section>
 
-    <section>
-      <div class="bar">
-        <h2>Top Profil Zora</h2>
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-list="MOST_VALUABLE_CREATORS">Market cap</button>
-          <button class="tab" data-list="TOP_VOLUME_CREATORS_24H">Volume 24j</button>
-          <button class="tab" data-list="NEW_CREATORS">Terbaru</button>
+    <!-- FEATURES -->
+    <section class="sec">
+      <h2 class="big">Dirancang untuk creator.<br><span class="dim">Siap untuk trader.</span></h2>
+      <div class="bento">
+        <div class="tile span2">
+          <h3>Deteksi dalam satu klik</h3>
+          <p class="muted">Tempel handle Zora. Nama, avatar, bio, dan wallet diambil langsung dari profil Zora.</p>
+          <div class="detect">
+            <div class="seg sm"><span class="on">@zora</span></div>
+            <div class="det-row" id="det-row">
+              <div class="av ph">?</div>
+              <div class="grow"><b>Memuat…</b><small class="muted">@—</small></div>
+              <span class="badge">Terdeteksi</span>
+            </div>
+          </div>
+        </div>
+        <div class="tile span2">
+          <h3>Zora ke Elysium. Satu klik.</h3>
+          <p class="muted">Ambil profil dari Zora, luncurkan tokennya di Montra Markets pada jaringan Elysium.</p>
+          <div class="bridge">
+            <div class="ic zora">Z</div><div class="line"></div><div class="ic ely">E</div>
+          </div>
+        </div>
+        <div class="tile">
+          <small class="muted">Total market cap top profil</small>
+          <div class="num" id="stat-mcap">—</div>
+          <small class="muted">creator coin di Zora</small>
+        </div>
+        <div class="tile">
+          <small class="muted">Total holders top profil</small>
+          <div class="num" id="stat-holders">—</div>
+          <div class="stack" id="stat-avatars"></div>
+        </div>
+        <div class="tile">
+          <small class="muted">Non-custodial</small>
+          <div class="num sm">Key kamu.<br>Token kamu.</div>
+          <svg class="shield" viewBox="0 0 64 72"><path d="M32 3 6 13v20c0 17 11 30 26 36 15-6 26-19 26-36V13Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m20 37 9 9 16-18" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOP PROFILES -->
+    <section class="sec" id="top-profiles">
+      <div class="sec-head">
+        <div>
+          <h2 class="mid">Top profil</h2>
+          <p class="muted">Creator paling bernilai di Zora. Tokenize salah satunya dalam satu klik.</p>
+        </div>
+        <div class="seg" role="tablist">
+          <button class="on" data-list="MOST_VALUABLE_CREATORS">Market cap</button>
+          <button data-list="TOP_VOLUME_CREATORS_24H">Volume 24j</button>
+          <button data-list="NEW_CREATORS">Terbaru</button>
         </div>
       </div>
       <p id="notice" class="notice" hidden></p>
-      <div id="grid" class="grid"></div>
+      <div class="table">
+        <div class="tr th mono"><span>#</span><span>PROFIL</span><span>MARKET CAP</span><span class="hide-m">VOL 24J</span><span class="hide-m">HOLDERS</span><span></span></div>
+        <div id="rows"></div>
+      </div>
+      <button id="more" class="link-more">Lihat leaderboard lengkap →</button>
+    </section>
+
+    <!-- LAUNCHED -->
+    <section class="sec">
+      <div class="sec-head">
+        <div>
+          <h2 class="mid">Diluncurkan via Zomo</h2>
+          <p class="muted">Token profil yang live di Montra Markets, jaringan Elysium.</p>
+        </div>
+        <a class="muted hov" href="https://montramarkets.xyz/" target="_blank" rel="noopener">Explore →</a>
+      </div>
+      <div class="empty">
+        <p class="muted">Belum ada profil yang diluncurkan. Jadilah yang pertama.</p>
+        <a class="btn white" href="launch.html">Launch profil saya →</a>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="sec">
+      <div class="cta-box">
+        <h2 class="big grad">Tokenize profilmu<br>dalam satu menit.</h2>
+        <div class="hero-cta">
+          <a class="btn white lg" href="launch.html"><i class="b-ic el">E</i>Launch di Elysium</a>
+          <a class="btn dark lg" href="https://montramarkets.xyz/" target="_blank" rel="noopener"><i class="b-ic mt">M</i>Buka Montra Markets</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="foot">Zomo adalah proyek independen dan tidak berafiliasi dengan Zora. Data profil dari Zora public API.</footer>
+  <footer class="footer">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="logo">Z</span>ZOMO</a>
+        <p class="muted">Tokenize profil @zora kamu dan luncurkan di Montra Markets pada jaringan Elysium. Wallet kamu menandatangani setiap transaksi.</p>
+      </div>
+      <div class="cols">
+        <div><h6>Produk</h6><a href="#top-profiles">Explore</a><a href="#top-profiles" data-full>Leaderboard</a><a href="launch.html">Launch</a></div>
+        <div><h6>Ekosistem</h6><a href="https://montramarkets.xyz/" target="_blank" rel="noopener">Montra Markets</a><a href="https://zora.co" target="_blank" rel="noopener">Zora</a></div>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <p>Zomo adalah antarmuka pihak ketiga yang independen. Transaksi bisa tidak dapat dibatalkan dan token bisa kehilangan seluruh nilainya. Bukan produk resmi Zora. Profil yang ditampilkan adalah data publik, bukan endorsement.</p>
+      <p>© 2026 Zomo</p>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/util.js"></script>

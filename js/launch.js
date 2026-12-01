@@ -1,47 +1,78 @@
 (function () {
   const qs = new URLSearchParams(location.search);
   const form = document.getElementById("form");
-  const box = document.getElementById("profile");
   const f = (n) => form.elements[n];
+  const det = document.getElementById("det");
 
-  function renderProfile(p) {
-    if (!p || !p.handle) { box.innerHTML = ""; return; }
-    box.innerHTML = `
-      ${avatarHTML(p, "av lg")}
-      <div><strong>${esc(p.name || p.handle)}</strong><span>@${esc(p.handle)}</span>
-      ${p.bio ? `<p class="muted">${esc(p.bio)}</p>` : ""}</div>
-      <a class="btn ghost sm" href="https://zora.co/@${encodeURIComponent(p.handle)}" target="_blank" rel="noopener">Lihat di Zora ↗</a>`;
+  function avPrevRef() {
+    const cur = document.getElementById("av-prev");
+    const url = f("image").value.trim();
+    const name = f("name").value || f("handle").value;
+    const initial = esc((name || "?").charAt(0).toUpperCase());
+    cur.outerHTML = url
+      ? `<img id="av-prev" class="av lg" src="${esc(url)}" alt="" onerror="this.outerHTML='<div id=&quot;av-prev&quot; class=&quot;av lg ph&quot;>${initial}</div>'">`
+      : `<div id="av-prev" class="av lg ph">${initial}</div>`;
   }
 
-  function prefill(p) {
-    if (!f("handle").value) f("handle").value = p.handle || "";
-    if (!f("name").value && p.name) f("name").value = p.name;
-    if (!f("symbol").value && p.handle) f("symbol").value = p.handle.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase();
-    if (!f("image").value && p.avatar) f("image").value = p.avatar;
-    if (!f("description").value && p.bio) f("description").value = p.bio.slice(0, 500);
+  function fill(p, overwrite) {
+    const set = (k, v) => { if (v && (overwrite || !f(k).value)) f(k).value = v; };
+    set("handle", p.handle);
+    set("displayName", p.name);
+    set("bio", p.bio);
+    set("name", p.name);
+    if (p.handle) set("symbol", p.handle.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase());
+    set("image", p.avatar);
+    set("description", p.bio && p.bio.slice(0, 120));
+    set("twitter", p.twitter && "@" + p.twitter);
+    set("website", p.website);
+    set("wallet", p.wallet);
+    avPrevRef();
   }
 
+  function showDetected(p, ok) {
+    det.hidden = false;
+    det.innerHTML = ok
+      ? `${avatarHTML(p, "av")}<div class="grow"><b>${esc(p.name)}</b><small class="muted">@${esc(p.handle)}${p.marketCap ? " · market cap " + fmtUSD(p.marketCap) : ""}</small></div><span class="badge">Terdeteksi</span>`
+      : `<div class="av ph">!</div><div class="grow"><b>Profil tidak ditemukan</b><small class="muted">Cek handle, atau isi kolom secara manual.</small></div><span class="badge off">Manual</span>`;
+  }
+
+  async function detect(overwrite) {
+    const h = f("handle").value.trim().replace(/^@/, "");
+    if (!h) return;
+    const btn = document.getElementById("detect");
+    btn.textContent = "Mendeteksi…"; btn.disabled = true;
+    try {
+      const p = await ZoraAPI.profile(h);
+      if (p) { fill(p, overwrite); showDetected(p, true); } else showDetected({}, false);
+    } catch (e) {
+      console.warn(e); showDetected({}, false);
+    } finally {
+      btn.textContent = "Deteksi"; btn.disabled = false;
+    }
+  }
+
+  document.getElementById("detect").addEventListener("click", () => detect(true));
+  f("handle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); detect(true); } });
+  f("image").addEventListener("change", avPrevRef);
+
+  // Prefill dari halaman utama
   const handle = (qs.get("handle") || "").replace(/^@/, "");
   if (handle) {
-    const p = { handle, name: qs.get("name") || handle, avatar: qs.get("avatar") || "" };
-    renderProfile(p);
-    prefill(p);
-    ZoraAPI.profile(handle).then((full) => {
-      if (full) { renderProfile(full); prefill(full); }
-    }).catch(() => {});
+    fill({ handle, name: qs.get("name") || handle, avatar: qs.get("avatar") || "" }, false);
+    detect(true);
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const err = document.getElementById("err");
     const data = Object.fromEntries(new FormData(form));
-    data.symbol = (data.symbol || "").toUpperCase().trim();
+    data.symbol = (data.symbol || "").toUpperCase().replace(/^\$/, "").trim();
     data.handle = (data.handle || "").replace(/^@/, "").trim();
 
     const problems = [];
     if (!data.handle) problems.push("Handle Zora wajib diisi.");
     if (!data.name) problems.push("Nama token wajib diisi.");
-    if (!/^[A-Z0-9]{2,10}$/.test(data.symbol)) problems.push("Simbol harus 2–10 huruf/angka.");
+    if (!/^[A-Z0-9]{2,10}$/.test(data.symbol)) problems.push("Ticker harus 2–10 huruf/angka.");
     if (data.wallet && !/^0x[a-fA-F0-9]{40}$/.test(data.wallet)) problems.push("Alamat wallet tidak valid.");
     if (!data.agree) problems.push("Centang persetujuan kepemilikan.");
     if (problems.length) { err.innerHTML = problems.map(esc).join("<br>"); err.hidden = false; return; }
@@ -50,13 +81,10 @@
     delete data.agree;
     const params = new URLSearchParams({ source: "zomo", zora: data.handle });
     Object.entries(data).forEach(([k, v]) => v && params.set(k, v));
-    const target = ZOMO_CONFIG.LAUNCH_URL + "/?" + params.toString();
+    const target = ZOMO_CONFIG.LAUNCH_URL.replace(/\/$/, "") + "/?" + params.toString();
 
-    try { localStorage.setItem("zomo:last", JSON.stringify(data)); } catch (_) {}
-
-    document.getElementById("modal-sum").textContent = `${data.name} ($${data.symbol}) · @${data.handle}`;
-    const go = document.getElementById("go");
-    go.href = target;
+    document.getElementById("modal-sum").textContent = `${data.name} ($${data.symbol}) · @${data.handle} · Elysium`;
+    document.getElementById("go").href = target;
     document.getElementById("modal").hidden = false;
     setTimeout(() => (location.href = target), 1800);
   });
