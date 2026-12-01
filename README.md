@@ -11,8 +11,16 @@ A static site for tokenizing Zora profiles and launching them on **Montra Market
    5. **Anti-snipe** (optional) — off/on, falling to the trade fee over 5s–30m.
    6. **First buy / dev buy** (optional) — amount in the paired asset.
    A live preview card summarises the launch.
-3. **Launch** — redirects to **https://montramarkets.xyz/launch** with everything as a query string:
-   `source, zora, chain=elysium, handle, displayName, bio, image, name, symbol, description, website, twitter, telegram, discord, pair, supply, feeRoute (holders|creator|split), fee, wallet (creator route), split (addr:pct,…), antiSnipe, antiSnipeDuration, firstBuy`.
+3. **Launch on Montra, directly from the user's wallet** (`js/montra.js`), following [Montra's build docs](https://montramarkets.xyz/docs/build#launch-a-token):
+   1. Connect an injected wallet (EIP-6963 / `window.ethereum`) and switch it to **Elysium** (chain 99901) with the Montra RPC.
+   2. Check the wallet has HYPE on Elysium for gas (and the first buy); otherwise point to Montra's bridge.
+   3. Upload the token image and metadata to Montra's API (`/api/metadata/image`, `/api/metadata`).
+   4. Pick the factory row (`configId`) matching pair + fee tier + anti-snipe window from the live menu (read via Multicall3, cached 30 min).
+   5. For an ERC-20 pair with a first buy, `approve` the factory.
+   6. Simulate, then send `LaunchFactory.launch(...)` — fee route: holders = `address(1)`, creator = sender (or a chosen wallet), split = 2–4 recipients summing to 10,000.
+   7. Wait for the receipt, read `TokenLaunched` and link to `https://montramarkets.xyz/token/<address>`.
+
+   The token, its locked pool and the first buy are created in that one transaction, so it shows up on Montra like any other launch.
 
 ## Run locally
 
@@ -26,7 +34,8 @@ Open http://localhost:8080.
 
 Edit `js/config.js`:
 
-- `LAUNCH_URL` — launch destination (default `https://montramarkets.xyz`). Adjust the path/parameter names if Montra Markets expects a different format.
+- `MONTRA_API`, `MONTRA_RPC`, `MONTRA_CHAIN_ID`, `MONTRA_REGISTRY` — Montra endpoints on Elysium. Only the registry address is hard-coded; the factory is read from it.
+- `BUILDER_CODE` — optional [Montra Builders](https://montramarkets.xyz/docs/builders) code. When set, each launch carries an ERC-8021 suffix and earns 25% of Montra's protocol fee on that token for 90 days.
 - `CREATOR_SOURCES` — which Zora explore lists (and how many 20-creator pages) make up the pool ranked by followers.
 - `ZORA_API_KEY` — optional Zora API key for higher rate limits.
 
@@ -34,6 +43,6 @@ If the Zora API is unreachable, the homepage shows **Demo** data with a notice.
 
 ## Deploy
 
-No build step — upload this folder to Vercel, Netlify, Cloudflare Pages or GitHub Pages.
+No build step — `js/vendor/viem.js` is a pre-built bundle of [viem](https://viem.sh) 2.21.55 (MIT). Upload this folder to Vercel, Netlify, Cloudflare Pages or GitHub Pages.
 
 > Zomo is an independent project and is not affiliated with Zora.

@@ -3,23 +3,24 @@
   const form = document.getElementById("form");
   const f = (n) => form.elements[n];
   const $ = (id) => document.getElementById(id);
+  let M = null; // window.Montra once loaded
 
-  // ---- Montra launch options (mirrors montramarkets.xyz/launch and /docs/fees) ----
-  const PAIRS = [
-    { sym: "MONTRA", name: "Montra", note: "Montra's own token. Buys paid in HYPE also buy MONTRA." },
-    { sym: "KNTQ", name: "Kinetiq", note: "Fees and holder rewards are paid in KNTQ." },
-    { sym: "HYPE", name: "Hyperliquid", note: "Buyers pay in HYPE directly, with no swap.", tag: "Most traded" },
-  ];
-  const MORE_PAIRS = [
-    { sym: "wSPYx", name: "S&P 500 ETF", tag: "Index" },
-    { sym: "wQQQx", name: "Nasdaq-100 ETF", tag: "Index" },
-    { sym: "wNVDAx", name: "NVIDIA", tag: "Stock" },
-    { sym: "EQTSLA", name: "Tesla", tag: "Stock" },
-    { sym: "EQSPCX", name: "SpaceX", tag: "Stock" },
-    { sym: "EQANT", name: "Anthropic", tag: "Stock" },
-    { sym: "NVDA3L", name: "NVIDIA 3× long", tag: "Leveraged" },
-    { sym: "ANT3L", name: "Anthropic 3× long", tag: "Leveraged" },
-  ];
+  // ---- Montra launch options (shown before the live menu loads; replaced by it after) ----
+  const NOTES = {
+    MONTRA: { name: "Montra", note: "Montra's own token. Buys paid in HYPE also buy MONTRA." },
+    KNTQ: { name: "Kinetiq", note: "Fees and holder rewards are paid in KNTQ." },
+    HYPE: { name: "Hyperliquid", note: "Buyers pay in HYPE directly, with no swap.", tag: "Most traded" },
+    wSPYx: { name: "S&P 500 ETF", tag: "Index" },
+    wQQQx: { name: "Nasdaq-100 ETF", tag: "Index" },
+    wNVDAx: { name: "NVIDIA", tag: "Stock" },
+    EQTSLA: { name: "Tesla", tag: "Stock" },
+    EQSPCX: { name: "SpaceX", tag: "Stock" },
+    EQANT: { name: "Anthropic", tag: "Stock" },
+    NVDA3L: { name: "NVIDIA 3× long", tag: "Leveraged" },
+    ANT3L: { name: "Anthropic 3× long", tag: "Leveraged" },
+  };
+  const MAIN = ["MONTRA", "KNTQ", "HYPE"];
+  let pairList = Object.keys(NOTES);
   // creator side below / past the LP line, LP share past the line; protocol is always 0.4%
   const TIERS = {
     1: { below: 0.6, past: 0.5, lp: 0.1 },
@@ -36,21 +37,26 @@
     split: "Two to four recipients on fixed shares, through a small splitter contract. Shares never change and the fee is fixed from launch.",
   };
   const BUY_QUICK = { HYPE: [0.1, 0.5, 1, 5], MONTRA: [100, 500, 1000, 5000], KNTQ: [10, 50, 100, 500] };
+  const winLabel = (s) => (s >= 60 ? s / 60 + "m" : s + "s");
 
   // ---- helpers ----
   const fmtSupply = (n) => (n >= 1e15 ? n / 1e15 + "Q" : n >= 1e12 ? n / 1e12 + "T" : n >= 1e9 ? n / 1e9 + "B" : n >= 1e6 ? n / 1e6 + "M" : String(n));
   const supplyVal = () => Number(String(f("supply").value).replace(/[^0-9]/g, "")) || 0;
-  const pairCard = (p, on) => `
-    <button type="button" class="opt${on ? " on" : ""}" data-v="${p.sym}">
-      ${p.tag ? `<em class="opt-tag">${esc(p.tag)}</em>` : ""}
-      <b class="mono">${esc(p.sym)}</b><small>${esc(p.name)}</small>
+  const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+  const pairCard = (sym, on) => {
+    const n = NOTES[sym] || { name: sym };
+    return `
+    <button type="button" class="opt${on ? " on" : ""}" data-v="${esc(sym)}">
+      ${n.tag ? `<em class="opt-tag">${esc(n.tag)}</em>` : ""}
+      <b class="mono">${esc(sym)}</b><small>${esc(n.name)}</small>
     </button>`;
+  };
 
   function pills(containerId, onPick) {
     const box = $(containerId);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-v]");
-      if (!b) return;
+      if (!b || b.disabled) return;
       box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
       onPick(b.dataset.v, b);
       updatePreview();
@@ -58,8 +64,11 @@
   }
 
   // ---- market ----
-  $("pairs").innerHTML = PAIRS.map((p, i) => pairCard(p, i === 0)).join("");
-  $("pairs-more").innerHTML = MORE_PAIRS.map((p) => pairCard(p, false)).join("");
+  function renderPairs() {
+    const cur = f("pair").value;
+    $("pairs").innerHTML = pairList.filter((s) => MAIN.includes(s)).map((s) => pairCard(s, s === cur)).join("");
+    $("pairs-more").innerHTML = pairList.filter((s) => !MAIN.includes(s)).map((s) => pairCard(s, s === cur)).join("");
+  }
   $("more-pairs").addEventListener("click", (e) => {
     const box = $("pairs-more");
     box.hidden = !box.hidden;
@@ -68,16 +77,41 @@
   function pickPair(sym) {
     f("pair").value = sym;
     document.querySelectorAll("#pairs .opt, #pairs-more .opt").forEach((x) => x.classList.toggle("on", x.dataset.v === sym));
-    const p = PAIRS.concat(MORE_PAIRS).find((x) => x.sym === sym);
-    $("pair-note").textContent = (p.note ? p.note + " " : "") + `Fees and holder rewards are paid in ${sym}. Your token's dollar value moves with ${sym}'s price.`;
+    const n = NOTES[sym] || {};
+    $("pair-note").textContent = (n.note ? n.note + " " : "") + `Fees and holder rewards are paid in ${sym}. Your token's dollar value moves with ${sym}'s price.`;
     $("buy-unit").textContent = sym;
     const q = BUY_QUICK[sym] || [1, 5, 10, 50];
     $("buy-pills").innerHTML = q.map((v) => `<button type="button" data-v="${v}">${v} ${sym}</button>`).join("");
+    syncMenu();
     updatePreview();
   }
   ["pairs", "pairs-more"].forEach((id) =>
     $(id).addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (b) pickPair(b.dataset.v); })
   );
+
+  // Enable only the fee tiers and anti-snipe windows Montra actually offers for this pair
+  function syncMenu() {
+    if (!M) return;
+    const pair = f("pair").value;
+    const fees = M.feesFor(pair);
+    document.querySelectorAll("#fees button").forEach((b) => (b.disabled = !fees.includes(Number(b.dataset.v))));
+    if (!fees.includes(Number(f("fee").value)) && fees.length) {
+      f("fee").value = fees[0];
+      document.querySelectorAll("#fees button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === fees[0]));
+      renderFees();
+    }
+    const wins = M.snipeWindowsFor(pair, Number(f("fee").value));
+    $("snipe-pills").innerHTML = wins.map((w) => `<button type="button" data-v="${w}">${winLabel(w)}</button>`).join("");
+    const onBtn = document.querySelector('#snipe button[data-v="on"]');
+    onBtn.disabled = !wins.length;
+    $("snipe-none").hidden = !!wins.length;
+    if (!wins.length && f("antiSnipe").value === "on") document.querySelector('#snipe button[data-v="off"]').click();
+    let w = Number(f("antiSnipeDuration").value);
+    if (!wins.includes(w)) w = wins.includes(300) ? 300 : wins[0] || 0;
+    f("antiSnipeDuration").value = w;
+    document.querySelectorAll("#snipe-pills button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === w));
+    updatePreview();
+  }
 
   pills("supply-pills", (v) => { f("supply").value = Number(v).toLocaleString("en-US"); });
   f("supply").addEventListener("input", () => {
@@ -94,7 +128,7 @@
     $("route-note").textContent = ROUTE_NOTE[v];
     $("wallet-wrap").hidden = v !== "creator";
     $("split").hidden = v !== "split";
-    if (v === "split" && !$("split-rows").children.length) { addSplit(f("wallet").value, 50); addSplit("", 50); }
+    if (v === "split" && !$("split-rows").children.length) { addSplit(M && M.account ? M.account : "", 50); addSplit("holders", 50); }
     renderFees();
     updatePreview();
   }
@@ -106,7 +140,7 @@
     const div = document.createElement("div");
     div.className = "split-row";
     div.innerHTML = `
-      <input class="sp-addr" placeholder="0x… or holders" value="${esc(addr || "")}" autocomplete="off">
+      <input class="sp-addr" placeholder="0x…, holders, or empty = your wallet" value="${esc(addr || "")}" autocomplete="off">
       <div class="inp-group sp-pct"><input class="sp-share" inputmode="decimal" value="${pct || ""}"><span class="suf">%</span></div>
       <button type="button" class="btn dark sm sp-del" aria-label="Remove">×</button>`;
     rows.appendChild(div);
@@ -140,7 +174,7 @@
       <div><dt>Once grown</dt><dd>${t.past}% to ${to}, ${t.lp}% to liquidity, 0.4% to Montra</dd></div>
       <div><dt>Liquidity</dt><dd>Launch liquidity is locked for good; anyone may add more</dd></div>`;
   }
-  pills("fees", (v) => { f("fee").value = v; renderFees(); });
+  pills("fees", (v) => { f("fee").value = v; renderFees(); syncMenu(); });
 
   // ---- anti-snipe ----
   pills("snipe", (v) => { f("antiSnipe").value = v; $("snipe-len").hidden = v !== "on"; });
@@ -154,6 +188,34 @@
     updatePreview();
   });
   f("firstBuy").addEventListener("input", updatePreview);
+
+  // ---- image ----
+  let imageFile = null, imageObjUrl = null;
+  $("image-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { $("img-note").textContent = "Use a PNG, JPEG, WebP or GIF."; return; }
+    imageFile = file;
+    if (imageObjUrl) URL.revokeObjectURL(imageObjUrl);
+    imageObjUrl = URL.createObjectURL(file);
+    $("img-note").textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB${file.size > 2e6 ? " (will be resized)" : ""}`;
+    lastImg = null;
+    updatePreview();
+  });
+  f("image").addEventListener("input", () => { imageFile = null; $("img-note").textContent = "PNG, JPEG, WebP or GIF, up to 2 MB. Square looks best."; });
+
+  async function imageBlob() {
+    if (imageFile) return imageFile;
+    const url = f("image").value.trim();
+    if (!url) throw new Error("Add a token image: upload one, or detect your Zora profile to use its avatar.");
+    try {
+      const r = await fetch(url, { mode: "cors" });
+      if (!r.ok) throw new Error();
+      return await r.blob();
+    } catch {
+      throw new Error("Couldn't download the image from that URL. Please upload the image file instead.");
+    }
+  }
 
   // ---- preview ----
   function avatarSwap(id, url, initial) {
@@ -170,11 +232,11 @@
     $("pc-route").textContent = ROUTE_LABEL[f("feeRoute").value];
     $("pc-pair").textContent = "Paired with " + f("pair").value;
     $("pc-fee").textContent = f("fee").value + "%";
-    $("pc-snipe").textContent = f("antiSnipe").value === "on" ? "On · " + f("antiSnipeDuration").value : "Off";
+    $("pc-snipe").textContent = f("antiSnipe").value === "on" ? "On · " + winLabel(Number(f("antiSnipeDuration").value)) : "Off";
     const buy = Number(f("firstBuy").value);
     $("pc-buy").textContent = buy > 0 ? `${buy} ${f("pair").value} first buy` : "No first buy";
     $("pc-supply").textContent = fmtSupply(supplyVal());
-    const url = f("image").value.trim();
+    const url = imageObjUrl && imageFile ? imageObjUrl : f("image").value.trim();
     const initial = esc((name || f("handle").value || "?").charAt(0).toUpperCase());
     const key = url + "|" + initial;
     if (key !== lastImg) { lastImg = key; avatarSwap("pc-av", url, initial); avatarSwap("av-prev", url, initial); }
@@ -190,11 +252,10 @@
     set("bio", p.bio);
     set("name", p.name && p.name.slice(0, 48));
     if (p.handle) set("symbol", p.handle.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase());
-    set("image", p.avatar);
+    if (!imageFile) set("image", p.avatar);
     set("description", p.bio && p.bio.slice(0, 600));
     set("twitter", p.twitter && "https://x.com/" + p.twitter);
     set("website", p.website && (/^https?:/.test(p.website) ? p.website : "https://" + p.website));
-    set("wallet", p.wallet);
     updatePreview();
   }
 
@@ -223,7 +284,41 @@
   $("detect").addEventListener("click", () => detect(true));
   f("handle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); detect(true); } });
 
+  // ---- wallet ----
+  function setConnected(addr) {
+    const btn = $("connect");
+    btn.textContent = addr ? short(addr) : "Connect wallet";
+    btn.classList.toggle("glow", !addr);
+    btn.classList.toggle("dark", !!addr);
+    const first = document.querySelector(".split-row .sp-addr");
+    if (addr && first && !first.value) first.value = addr;
+  }
+  function chooseWallet() {
+    return new Promise((resolve, reject) => {
+      const list = M.wallets();
+      if (list.length <= 1) return list[0] ? resolve(list[0].provider) : reject(Object.assign(new Error("No wallet found in this browser. Install MetaMask or Rabby (or open this page in your wallet app's browser), then reload."), { code: "no-wallet" }));
+      $("wallet-list").innerHTML = list.map((w, i) => `<button type="button" class="wallet-opt" data-i="${i}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ""}<b>${esc(w.name)}</b></button>`).join("");
+      $("wallet-modal").hidden = false;
+      const done = (fn) => { $("wallet-modal").hidden = true; $("wallet-list").onclick = null; $("wallet-cancel").onclick = null; fn(); };
+      $("wallet-list").onclick = (e) => { const b = e.target.closest(".wallet-opt"); if (b) done(() => resolve(list[b.dataset.i].provider)); };
+      $("wallet-cancel").onclick = () => done(() => reject(Object.assign(new Error("Wallet connection cancelled."), { code: 4001 })));
+    });
+  }
+  async function connectWallet() {
+    if (!M) M = await window.montraReady;
+    const p = await chooseWallet();
+    const addr = await M.connect(p);
+    setConnected(addr);
+    return addr;
+  }
+  $("connect").addEventListener("click", async () => {
+    try { await connectWallet(); } catch (e) { if (e.code !== 4001) alert(M ? M.explain(e) : e.message); }
+  });
+  window.addEventListener("montra:account", (e) => setConnected(e.detail));
+
   // ---- init ----
+  f("pair").value = "MONTRA";
+  renderPairs();
   pickPair("MONTRA");
   pickRoute("holders");
   const handle = (qs.get("handle") || "").replace(/^@/, "");
@@ -233,48 +328,106 @@
   }
   updatePreview();
 
-  // ---- submit ----
-  const isAddr = (a) => /^0x[a-fA-F0-9]{40}$/.test(a);
-  form.addEventListener("submit", (e) => {
+  window.montraReady.then((m) => {
+    M = m;
+    const live = M.quotes.map((q) => q.label).filter((s) => M.feesFor(s).length);
+    pairList = MAIN.filter((s) => live.includes(s)).concat(live.filter((s) => !MAIN.includes(s)));
+    if (!pairList.includes(f("pair").value)) f("pair").value = pairList[0];
+    renderPairs();
+    pickPair(f("pair").value);
+    $("launch-fee").textContent = M.launchFee === 0n ? "free" : `${Number(M.launchFee) / 1e18} HYPE`;
+  }).catch(() => {
+    $("launch-note").innerHTML = 'Couldn\'t reach Montra right now, so launching from here is unavailable. You can still <a href="https://montramarkets.xyz/launch" target="_blank" rel="noopener">launch on montramarkets.xyz</a>.';
+  });
+
+  // ---- launch ----
+  const modal = $("modal");
+  function resetSteps() {
+    document.querySelectorAll("#m-steps li").forEach((li) => { li.className = ""; li.hidden = false; });
+    $("m-err").hidden = true;
+    $("m-actions").innerHTML = "";
+    $("m-orb").hidden = false;
+    $("m-title").textContent = "Launching on Montra…";
+  }
+  function onStep(key, state, info) {
+    const li = document.querySelector(`#m-steps li[data-k="${key}"]`);
+    if (!li) return;
+    if (state === "skip") { li.hidden = true; return; }
+    li.className = state;
+  }
+  function closeModal() { modal.hidden = true; $("launch-btn").disabled = false; }
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("err");
     const data = Object.fromEntries(new FormData(form));
     data.symbol = (data.symbol || "").toUpperCase().replace(/^\$/, "").trim();
     data.handle = (data.handle || "").replace(/^@/, "").trim();
-    data.supply = String(supplyVal());
+    const isAddr = (a) => /^0x[a-fA-F0-9]{40}$/.test(a);
 
     const problems = [];
-    if (!data.handle) problems.push("Zora handle is required.");
     if (!data.name) problems.push("Token name is required.");
     if (!/^[A-Z0-9]{1,16}$/.test(data.symbol)) problems.push("Symbol must be 1–16 letters or numbers.");
+    if (!imageFile && !f("image").value.trim()) problems.push("Add a token image (upload one or detect your Zora profile).");
     if (supplyVal() < 1e9 || supplyVal() > 1e15) problems.push("Supply must be between one billion and one quadrillion.");
-    if (data.feeRoute === "creator" && !isAddr(data.wallet || "")) problems.push("Enter your wallet address to receive fees.");
+    if (data.feeRoute === "creator" && data.wallet && !isAddr(data.wallet)) problems.push("Fee wallet is not a valid address.");
+    let split = [];
     if (data.feeRoute === "split") {
-      const s = splitData();
-      if (s.length < 2 || s.length > 4) problems.push("A split needs two to four recipients.");
-      if (s.some((r) => !(isAddr(r.to) || r.to.toLowerCase() === "holders"))) problems.push("Each split recipient must be a 0x address or \"holders\".");
-      if (s.some((r) => r.pct <= 0)) problems.push("Each split share must be above 0%.");
-      if (Math.abs(s.reduce((a, r) => a + r.pct, 0) - 100) > 0.001) problems.push("Split shares must add up to 100%.");
-      data.split = s.map((r) => `${r.to}:${r.pct}`).join(",");
+      split = splitData();
+      if (split.length < 2 || split.length > 4) problems.push("A split needs two to four recipients.");
+      if (split.filter((r) => !r.to).length > 1) problems.push("Only one split recipient can be left empty (your wallet).");
+      if (split.some((r) => r.to && !(isAddr(r.to) || r.to.toLowerCase() === "holders"))) problems.push("Each split recipient must be a 0x address, \"holders\", or empty for your wallet.");
+      if (split.some((r) => r.pct <= 0)) problems.push("Each split share must be above 0%.");
+      if (Math.abs(split.reduce((a, r) => a + r.pct, 0) - 100) > 0.001) problems.push("Split shares must add up to 100%.");
     }
     if (data.firstBuy && !(Number(data.firstBuy) >= 0)) problems.push("First buy must be a number.");
-    if (!data.agree) problems.push("Please confirm you own this profile.");
+    if (!data.agree) problems.push("Please confirm you own this profile or have permission to tokenize it.");
     if (problems.length) { err.innerHTML = problems.map(esc).join("<br>"); err.hidden = false; return; }
     err.hidden = true;
 
-    delete data.agree;
-    if (data.feeRoute !== "creator") delete data.wallet;
-    if (data.antiSnipe !== "on") delete data.antiSnipeDuration;
-    if (!(Number(data.firstBuy) > 0)) delete data.firstBuy;
-
-    const params = new URLSearchParams({ source: "zomo", zora: data.handle, chain: "elysium" });
-    Object.entries(data).forEach(([k, v]) => v && params.set(k, v));
-    const target = ZOMO_CONFIG.LAUNCH_URL.replace(/\/$/, "") + "/launch?" + params.toString();
-
+    resetSteps();
     $("modal-sum").textContent = `${data.name} ($${data.symbol}) · ${data.pair} · ${data.fee}% fee · ${ROUTE_LABEL[data.feeRoute]}` +
-      (data.firstBuy ? ` · first buy ${data.firstBuy} ${data.pair}` : "");
-    $("go").href = target;
-    $("modal").hidden = false;
-    setTimeout(() => (location.href = target), 2000);
+      (Number(data.firstBuy) > 0 ? ` · first buy ${data.firstBuy} ${data.pair}` : "");
+    modal.hidden = false;
+    $("launch-btn").disabled = true;
+
+    try {
+      if (!M) M = await window.montraReady;
+      if (!M.account) { onStep("wallet", "active"); await connectWallet(); }
+      split = split.map((r) => ({ ...r, to: r.to || M.account }));
+      const blob = await imageBlob();
+      const res = await M.launch({
+        name: data.name, symbol: data.symbol, description: data.description, imageBlob: blob,
+        links: { website: data.website, twitter: data.twitter, telegram: data.telegram, discord: data.discord },
+        pair: data.pair, feePct: Number(data.fee),
+        snipeWindow: data.antiSnipe === "on" ? Number(data.antiSnipeDuration) : 0,
+        supply: String(supplyVal()), route: data.feeRoute, feeWallet: data.wallet, split,
+        firstBuy: data.firstBuy,
+      }, onStep);
+
+      $("m-orb").hidden = true;
+      $("m-title").textContent = "🎉 Your token is live on Montra";
+      $("m-actions").innerHTML = (res.url
+        ? `<a class="btn glow full" href="${esc(res.url)}" target="_blank" rel="noopener">View ${esc(data.symbol)} on Montra →</a>`
+        : `<a class="btn glow full" href="https://montramarkets.xyz/wallet/${esc(M.account.toLowerCase())}" target="_blank" rel="noopener">View your launches on Montra →</a>`) +
+        `<button type="button" class="btn dark full" id="m-close">Close</button>`;
+      $("m-close").onclick = closeModal;
+      try { localStorage.setItem("zomo:lastLaunch", JSON.stringify({ token: res.token, symbol: data.symbol, at: Date.now() })); } catch (_) {}
+    } catch (e2) {
+      console.error(e2);
+      const msg = M ? M.explain(e2) : e2.message;
+      const active = document.querySelector("#m-steps li.active");
+      if (active) active.className = "error";
+      $("m-orb").hidden = true;
+      $("m-title").textContent = "Launch not completed";
+      $("m-err").textContent = msg;
+      $("m-err").hidden = false;
+      const bridge = e2.code === "funds" ? `<a class="btn glow full" href="https://montramarkets.xyz/bridge" target="_blank" rel="noopener">Get HYPE on Elysium →</a>` : "";
+      $("m-actions").innerHTML = bridge +
+        `<button type="button" class="btn ${bridge ? "dark" : "glow"} full" id="m-retry">Try again</button>` +
+        `<button type="button" class="btn dark full" id="m-close">Close</button>`;
+      $("m-retry").onclick = () => { closeModal(); form.requestSubmit(); };
+      $("m-close").onclick = closeModal;
+    }
   });
 })();

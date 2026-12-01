@@ -29,6 +29,7 @@
       </nav>
       <div class="nav-r">
         <span class="chip"><span class="chain-dot"></span>Elysium</span>
+        <button type="button" id="connect" class="btn glow">Connect wallet</button>
       </div>
     </div>
   </header>
@@ -36,7 +37,7 @@
   <main class="create">
     <p class="eyebrow">Launch</p>
     <h1 class="mid">Launch your <span class="shine">profile token</span></h1>
-    <p class="muted lead-s">Detect it from your <b>@zora</b> profile, set the market, fees and your first buy, then launch on <b>Montra Markets</b> on the Elysium network. Your wallet signs the transaction. Nothing is custodied.</p>
+    <p class="muted lead-s">Detect it from your <b>@zora</b> profile, set the market, fees and your first buy, then launch it on <b>Montra Markets</b> (Elysium) straight from your wallet — one transaction, no redirect. Nothing is custodied.</p>
 
     <form id="form" class="launch" novalidate>
       <!-- LEFT: profile + preview -->
@@ -84,10 +85,15 @@
           <div class="step-h"><span class="n">2</span>IDENTITY</div>
           <div class="avatar-row">
             <div id="av-prev" class="av lg ph">?</div>
-            <label class="grow">Token image (URL)
-              <input name="image" type="url" placeholder="https://…">
-              <small class="muted">Filled in from your Zora avatar. Square looks best.</small>
-            </label>
+            <div class="grow img-col">
+              <label>Token image
+                <input name="image" type="url" placeholder="https://… (filled from your Zora avatar)">
+              </label>
+              <div class="img-actions">
+                <label class="btn dark sm file-btn">Upload image<input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+                <small class="muted" id="img-note">PNG, JPEG, WebP or GIF, up to 2 MB. Square looks best.</small>
+              </div>
+            </div>
           </div>
           <div class="row2">
             <label><span class="lh">Name<span class="cnt" data-for="name">0/48</span></span>
@@ -140,9 +146,9 @@
           <input type="hidden" name="feeRoute" value="holders">
           <p class="muted small" id="route-note"></p>
 
-          <label id="wallet-wrap">Your wallet (public address)
-            <input name="wallet" placeholder="0x…" autocomplete="off">
-            <small class="muted">Filled from your public Zora wallet — make sure you control this address on Elysium.</small>
+          <label id="wallet-wrap">Fee wallet (optional)
+            <input name="wallet" placeholder="Your connected wallet" autocomplete="off">
+            <small class="muted">Leave empty to be paid at the wallet that launches. Only use an address you control on Elysium.</small>
           </label>
 
           <div id="split" hidden>
@@ -176,16 +182,17 @@
           <div id="snipe-len" hidden>
             <label>Falls to your fee over</label>
             <div class="pills" id="snipe-pills">
-              <button type="button" data-v="5s">5s</button>
-              <button type="button" data-v="10s">10s</button>
-              <button type="button" data-v="30s">30s</button>
-              <button type="button" data-v="1m">1m</button>
-              <button type="button" data-v="5m" class="on">5m</button>
-              <button type="button" data-v="15m">15m</button>
-              <button type="button" data-v="30m">30m</button>
+              <button type="button" data-v="5">5s</button>
+              <button type="button" data-v="10">10s</button>
+              <button type="button" data-v="30">30s</button>
+              <button type="button" data-v="60">1m</button>
+              <button type="button" data-v="300" class="on">5m</button>
+              <button type="button" data-v="900">15m</button>
+              <button type="button" data-v="1800">30m</button>
             </div>
-            <input type="hidden" name="antiSnipeDuration" value="5m">
+            <input type="hidden" name="antiSnipeDuration" value="300">
           </div>
+          <p class="muted small" id="snipe-none" hidden>This pair has no anti-snipe option on Montra.</p>
           <p class="muted small">Buys pay a high rate (up to 99%) that falls to your fee per trade. Sales never pay it, and neither does your first buy. The extra goes to whoever earns the fees.</p>
         </section>
 
@@ -202,19 +209,38 @@
           <p class="warn">Never enter a seed phrase or private key into any form.</p>
           <label class="check"><input type="checkbox" name="agree"> I own this profile or have permission to tokenize it.</label>
           <p id="err" class="err" hidden></p>
-          <button class="btn glow lg full" type="submit">Launch profile on Montra Markets →</button>
-          <p class="muted small center">You'll be redirected to montramarkets.xyz to sign and complete the launch.</p>
+          <button class="btn glow lg full" type="submit" id="launch-btn">Launch on Montra →</button>
+          <p class="muted small center" id="launch-note">One transaction from your wallet on Elysium creates the token, its locked pool and your first buy. Launch fee: <span id="launch-fee">—</span>. Gas is paid in HYPE.</p>
         </section>
       </div>
     </form>
   </main>
 
   <div id="modal" class="modal" hidden>
-    <div class="box">
-      <div class="orb-load"><img src="assets/logo-128.png" alt=""></div>
-      <h3>Redirecting to Montra Markets…</h3>
+    <div class="box launch-box">
+      <div class="orb-load" id="m-orb"><img src="assets/logo-128.png" alt=""></div>
+      <h3 id="m-title">Launching on Montra…</h3>
       <p class="muted" id="modal-sum"></p>
-      <a id="go" class="btn white">Continue now</a>
+      <ol class="steps-list" id="m-steps">
+        <li data-k="wallet">Connect wallet &amp; switch to Elysium</li>
+        <li data-k="funds">Check HYPE balance</li>
+        <li data-k="image">Upload token image</li>
+        <li data-k="metadata">Upload token details</li>
+        <li data-k="approve">Approve first buy</li>
+        <li data-k="sign">Confirm the launch in your wallet</li>
+        <li data-k="confirm">Waiting for Elysium (usually ~30s)</li>
+      </ol>
+      <p class="err" id="m-err" hidden></p>
+      <div class="m-actions" id="m-actions"></div>
+    </div>
+  </div>
+
+  <div id="wallet-modal" class="modal" hidden>
+    <div class="box">
+      <h3>Connect a wallet</h3>
+      <p class="muted small">Pick the wallet to launch from. It will be switched to Elysium (chain 99901) with Montra's RPC.</p>
+      <div id="wallet-list" class="wallet-list"></div>
+      <button type="button" class="btn dark full" id="wallet-cancel">Cancel</button>
     </div>
   </div>
 
@@ -225,7 +251,9 @@
     </div>
   </footer>
 
+  <script>window.montraReady = new Promise((res, rej) => { window.__montraResolve = res; window.__montraReject = rej; });</script>
   <script src="js/config.js"></script>
+  <script type="module" src="js/montra.js"></script>
   <script src="js/util.js"></script>
   <script src="js/api.js"></script>
   <script src="js/launch.js"></script>

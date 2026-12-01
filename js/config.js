@@ -1,7 +1,13 @@
 // Zomo configuration
 window.ZOMO_CONFIG = {
-  // Token launch destination: Montra Markets (Elysium network). Form data is sent as a query string.
-  LAUNCH_URL: "https://montramarkets.xyz",
+  // Montra Markets on Elysium: tokens are launched directly from the user's wallet through Montra's factory.
+  MONTRA_API: "https://api.montramarkets.xyz",
+  MONTRA_RPC: "https://rpc.montramarkets.xyz",
+  MONTRA_CHAIN_ID: 99901,
+  MONTRA_REGISTRY: "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7", // the one hard-coded address; the rest is read from it
+  // Optional Montra Builders code (register at https://montramarkets.xyz/builders/join).
+  // When set, every launch is tagged (ERC-8021) and earns 25% of Montra's protocol fee on that token for 90 days.
+  BUILDER_CODE: "",
 
   // Zora public API (the same one used by @zoralabs/coins-sdk)
   ZORA_API: "https://api-sdk.zora.engineering",
