@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="grid-bg"></div></div>
   <header class="nav">
     <div class="nav-in">
       <a class="brand" href="index.html"><span class="logo">Z</span>ZOMO</a>
@@ -21,7 +22,7 @@
       </nav>
       <div class="nav-r">
         <span class="chip"><span class="chain-dot"></span>Elysium</span>
-        <a class="btn white" href="launch.html">Launch profile</a>
+        <a class="btn glow" href="launch.html">Launch profile</a>
       </div>
     </div>
   </header>
@@ -29,16 +30,17 @@
   <main>
     <!-- HERO -->
     <section class="hero">
-      <a class="pill" href="launch.html"><span class="chain-dot"></span>Now live on Montra Markets · Elysium <span>→</span></a>
-      <h1 class="grad">Your Zora profile.<br>Now a token.</h1>
+      <a class="pill" href="launch.html"><span class="live"></span>Now live on Montra Markets · Elysium <span>→</span></a>
+      <h1><span class="grad">Your Zora profile.</span><br><span class="shine">Now a token.</span></h1>
       <p class="lead">Tokenize your <b>@zora</b> profile and launch it on <b>Montra Markets</b> on the Elysium network. Fast, simple, and your wallet signs every transaction.</p>
       <div class="hero-cta">
-        <a class="btn white lg" href="launch.html">Launch your profile</a>
+        <a class="btn glow lg" href="launch.html">Launch your profile <span class="arr">→</span></a>
         <a class="btn dark lg" href="#top-profiles">Explore profiles <span>→</span></a>
       </div>
 
       <!-- App preview -->
-      <div class="preview">
+      <div class="floaters" id="floaters" aria-hidden="true"></div>
+      <div class="preview reveal">
         <div class="win-bar"><i></i><i></i><i></i><span class="url">zomo.app/you</span></div>
         <div class="win">
           <aside class="pv-list">
@@ -81,11 +83,27 @@
       </div>
     </section>
 
+    <!-- MARQUEE -->
+    <div class="marquee" aria-label="Top Zora creators">
+      <div class="mq-track" id="mq"></div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section class="sec">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="big reveal">Three steps.<br><span class="dim">One transaction.</span></h2>
+      <div class="how">
+        <div class="how-card reveal"><span class="how-n">01</span><div class="how-ic">@</div><h3>Pick a profile</h3><p class="muted">Choose a top Zora creator or paste your own handle. We detect name, avatar, bio and wallet.</p></div>
+        <div class="how-card reveal"><span class="how-n">02</span><div class="how-ic">%</div><h3>Set fees &amp; dev buy</h3><p class="muted">Pick the pair, fee tier, who earns the fees, anti-snipe and your first buy.</p></div>
+        <div class="how-card reveal"><span class="how-n">03</span><div class="how-ic">↗</div><h3>Launch on Montra</h3><p class="muted">Sign once on Montra Markets. Your token trades on Elysium from its first block.</p></div>
+      </div>
+    </section>
+
     <!-- FEATURES -->
     <section class="sec">
-      <h2 class="big">Designed for creators.<br><span class="dim">Built for traders.</span></h2>
+      <h2 class="big reveal">Designed for creators.<br><span class="dim">Built for traders.</span></h2>
       <div class="bento">
-        <div class="tile span2">
+        <div class="tile span2 reveal">
           <h3>Detect in one click</h3>
           <p class="muted">Paste a Zora handle. Name, avatar, bio and wallet are pulled straight from the Zora profile.</p>
           <div class="detect">
@@ -97,24 +115,24 @@
             </div>
           </div>
         </div>
-        <div class="tile span2">
+        <div class="tile span2 reveal">
           <h3>Zora to Elysium. One click.</h3>
           <p class="muted">Bring your profile from Zora and launch its token on Montra Markets, on the Elysium network.</p>
           <div class="bridge">
             <div class="ic zora">Z</div><div class="line"></div><div class="ic ely">E</div>
           </div>
         </div>
-        <div class="tile">
+        <div class="tile reveal">
           <small class="muted">Combined reach of top profiles</small>
-          <div class="num" id="stat-reach">—</div>
+          <div class="num grad-num" id="stat-reach">—</div>
           <small class="muted">followers on X, Farcaster &amp; more</small>
         </div>
-        <div class="tile">
+        <div class="tile reveal">
           <small class="muted">Zora creators indexed</small>
-          <div class="num" id="stat-count">—</div>
+          <div class="num grad-num" id="stat-count">—</div>
           <div class="stack" id="stat-avatars"></div>
         </div>
-        <div class="tile">
+        <div class="tile reveal">
           <small class="muted">Non-custodial</small>
           <div class="num sm">Your keys.<br>Your token.</div>
           <svg class="shield" viewBox="0 0 64 72"><path d="M32 3 6 13v20c0 17 11 30 26 36 15-6 26-19 26-36V13Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m20 37 9 9 16-18" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -126,7 +144,7 @@
     <section class="sec" id="top-profiles">
       <div class="sec-head">
         <div>
-          <h2 class="mid">Top profiles</h2>
+          <p class="eyebrow">Leaderboard</p><h2 class="mid">Top profiles</h2>
           <p class="muted">The most-followed creators on Zora. Tokenize any of them in one click.</p>
         </div>
         <div class="seg" role="tablist">
@@ -136,7 +154,7 @@
         </div>
       </div>
       <p id="notice" class="notice" hidden></p>
-      <div class="table">
+      <div class="table reveal">
         <div class="tr th mono"><span>#</span><span>PROFILE</span><span>FOLLOWERS</span><span class="hide-m">TOP PLATFORM</span><span></span></div>
         <div id="rows"></div>
       </div>
@@ -151,7 +169,7 @@
           <p class="muted">Profile tokens live on Montra Markets, on the Elysium network.</p>
         </div>
       </div>
-      <div class="empty">
+      <div class="empty reveal"><div class="empty-ic">✦</div>
         <p class="muted">No profiles launched yet. Be the first.</p>
         <a class="btn white" href="launch.html">Launch my profile →</a>
       </div>
@@ -159,10 +177,10 @@
 
     <!-- FINAL CTA -->
     <section class="sec">
-      <div class="cta-box">
+      <div class="cta-box reveal"><div class="cta-orbs" aria-hidden="true"></div>
         <h2 class="big grad">Tokenize your profile<br>in under a minute.</h2>
         <div class="hero-cta">
-          <a class="btn white lg" href="launch.html"><i class="b-ic el">E</i>Launch on Elysium</a>
+          <a class="btn glow lg" href="launch.html"><i class="b-ic el">E</i>Launch on Elysium</a>
           <a class="btn dark lg" href="#top-profiles">Browse top profiles</a>
         </div>
       </div>
@@ -189,5 +207,6 @@
   <script src="js/util.js"></script>
   <script src="js/api.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

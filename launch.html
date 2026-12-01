@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><div class="grid-bg"></div></div>
   <header class="nav">
     <div class="nav-in">
       <a class="brand" href="index.html"><span class="logo">Z</span>ZOMO</a>
@@ -25,7 +26,8 @@
   </header>
 
   <main class="create">
-    <h1 class="mid">Launch your profile token</h1>
+    <p class="eyebrow">Launch</p>
+    <h1 class="mid">Launch your <span class="shine">profile token</span></h1>
     <p class="muted lead-s">Detect it from your <b>@zora</b> profile, set the market, fees and your first buy, then launch on <b>Montra Markets</b> on the Elysium network. Your wallet signs the transaction. Nothing is custodied.</p>
 
     <form id="form" class="launch" novalidate>
@@ -51,7 +53,7 @@
           </label>
         </section>
 
-        <section class="panel preview-card">
+        <section class="panel preview-card glow-card">
           <h6>PREVIEW</h6>
           <div class="pc-head">
             <div id="pc-av" class="av lg ph">?</div>
@@ -192,7 +194,7 @@
           <p class="warn">Never enter a seed phrase or private key into any form.</p>
           <label class="check"><input type="checkbox" name="agree"> I own this profile or have permission to tokenize it.</label>
           <p id="err" class="err" hidden></p>
-          <button class="btn white lg full" type="submit">Launch profile on Montra Markets →</button>
+          <button class="btn glow lg full" type="submit">Launch profile on Montra Markets →</button>
           <p class="muted small center">You'll be redirected to montramarkets.xyz to sign and complete the launch.</p>
         </section>
       </div>
@@ -219,5 +221,6 @@
   <script src="js/util.js"></script>
   <script src="js/api.js"></script>
   <script src="js/launch.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

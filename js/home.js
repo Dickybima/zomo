@@ -18,16 +18,17 @@
     return pool.filter((p) => countFor(p) > 0).sort((a, b) => countFor(b) - countFor(a));
   }
 
-  function row(p, i) {
+  function row(p, i, max) {
     const pf = platformFor(p);
+    const pct = Math.max(3, (countFor(p) / max) * 100);
     return `
-      <div class="tr">
-        <span class="mono muted">${i + 1}</span>
+      <div class="tr" style="--d:${i * 40}ms">
+        <span class="rank-n mono${i < 3 ? " medal m" + (i + 1) : ""}">${i + 1}</span>
         <a class="who" href="https://zora.co/@${encodeURIComponent(p.handle)}" target="_blank" rel="noopener">
           ${avatarHTML(p, "av")}
           <span class="grow"><b>${esc(p.name)}</b><small class="muted"><i class="z">Z</i>@${esc(p.handle)}${p.demo ? ' <em class="tagx">Demo</em>' : ""}</small></span>
         </a>
-        <span class="mono">${fmtNum(countFor(p))}</span>
+        <span class="fl"><b class="mono">${fmtNum(countFor(p))}</b><i class="bar"><i style="width:${pct}%"></i></i></span>
         <span class="hide-m pf-cell">${platformBadge(pf)}<span class="muted">${esc(PLATFORM_LABEL[pf] || "—")}</span></span>
         <a class="btn dark sm" href="${esc(tokenizeHref(p))}">Tokenize</a>
       </div>`;
@@ -40,7 +41,8 @@
       moreBtn.hidden = true;
       return;
     }
-    rows.innerHTML = list.slice(0, limit).map(row).join("");
+    const max = countFor(list[0]) || 1;
+    rows.innerHTML = list.slice(0, limit).map((p, i) => row(p, i, max)).join("");
     moreBtn.hidden = list.length <= limit || limit >= cfg.TOP_COUNT_MORE;
     notice.hidden = !demo;
   }
@@ -62,9 +64,50 @@
         <span class="badge">Detected</span>`;
     }
     const top = list.slice(0, cfg.TOP_COUNT_MORE);
-    document.getElementById("stat-reach").textContent = fmtNum(top.reduce((a, p) => a + p.topFollowers, 0));
-    document.getElementById("stat-count").textContent = pool.length;
+    countUp(document.getElementById("stat-reach"), top.reduce((a, p) => a + p.topFollowers, 0), fmtNum);
+    countUp(document.getElementById("stat-count"), pool.length, (n) => String(Math.round(n)));
+    renderMarquee(list.slice(0, 24));
+    renderFloaters(list.slice(0, 8));
     document.getElementById("stat-avatars").innerHTML = list.slice(0, 6).map((p) => avatarHTML(p, "av xs")).join("");
+  }
+
+  // animate a number from its current value to `to`
+  function countUp(el, to, fmt) {
+    const from = Number(el.dataset.v || 0);
+    el.dataset.v = to;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  let mqKey = "";
+  function renderMarquee(list) {
+    const key = list.map((p) => p.handle).join();
+    if (!list.length || key === mqKey) return;
+    mqKey = key;
+    const item = (p) => `
+      <a class="mq-item" href="${esc(tokenizeHref(p))}">
+        ${avatarHTML(p, "av xs")}<b>@${esc(p.handle)}</b>${platformBadge(p.topPlatform)}<span class="mono">${fmtNum(p.topFollowers)}</span>
+      </a>`;
+    const html = list.map(item).join("");
+    document.getElementById("mq").innerHTML = html + html; // doubled for a seamless loop
+  }
+
+  let flKey = "";
+  const SPOTS = [[6, 18], [90, 14], [3, 52], [94, 48], [12, 82], [86, 80], [14, 34], [85, 32]];
+  function renderFloaters(list) {
+    const key = list.map((p) => p.handle).join();
+    if (!list.length || key === flKey) return;
+    flKey = key;
+    document.getElementById("floaters").innerHTML = list.map((p, i) => `
+      <a class="floater" href="${esc(tokenizeHref(p))}" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%;--dl:${i * -1.3}s;--sz:${i % 3 === 0 ? 56 : 44}px">
+        ${avatarHTML(p, "av")}<span>@${esc(p.handle)}</span>
+      </a>`).join("");
   }
 
   function update(list) {
