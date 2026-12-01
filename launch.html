@@ -26,86 +26,176 @@
 
   <main class="create">
     <h1 class="mid">Launch your profile token</h1>
-    <p class="muted lead-s">Detect it from your <b>@zora</b> profile, tune every field, then launch on <b>Montra Markets</b> on the Elysium network. Your wallet signs the transaction. Nothing is custodied.</p>
+    <p class="muted lead-s">Detect it from your <b>@zora</b> profile, set the market, fees and your first buy, then launch on <b>Montra Markets</b> on the Elysium network. Your wallet signs the transaction. Nothing is custodied.</p>
 
-    <form id="form" class="steps" novalidate>
-      <!-- STEP 1 -->
-      <section class="panel">
-        <div class="step-h"><span class="n">1</span>YOUR PROFILE</div>
-        <div class="seg sm"><span class="on">@zora</span></div>
-        <p class="muted small">Drop your Zora handle and detect your profile. We pull your name, avatar, bio and wallet straight from Zora. Everything stays editable before you launch.</p>
+    <form id="form" class="launch" novalidate>
+      <!-- LEFT: profile + preview -->
+      <div class="col-l">
+        <section class="panel">
+          <div class="step-h"><span class="n">1</span>YOUR PROFILE</div>
+          <div class="seg sm"><span class="on">@zora</span></div>
+          <p class="muted small">Drop your Zora handle and detect your profile. We pull your name, avatar, bio and wallet straight from Zora. Everything stays editable before you launch.</p>
+          <label>Handle
+            <div class="inp-group">
+              <span class="pre">@</span>
+              <input name="handle" required placeholder="zora handle" autocomplete="off">
+              <button type="button" id="detect" class="btn dark sm">Detect</button>
+            </div>
+          </label>
+          <div id="det" class="det-row" hidden></div>
+          <label>Display name (optional)
+            <input name="displayName" maxlength="60">
+          </label>
+          <label>Bio (optional)
+            <textarea name="bio" rows="3" maxlength="500"></textarea>
+          </label>
+        </section>
 
-        <label>Handle
-          <div class="inp-group">
-            <span class="pre">@</span>
-            <input name="handle" required placeholder="zora handle" autocomplete="off">
-            <button type="button" id="detect" class="btn dark sm">Detect</button>
+        <section class="panel preview-card">
+          <h6>PREVIEW</h6>
+          <div class="pc-head">
+            <div id="pc-av" class="av lg ph">?</div>
+            <div class="grow"><b id="pc-name">Your token</b><small class="mono muted" id="pc-sym">SYMBOL</small></div>
           </div>
-        </label>
-        <div id="det" class="det-row" hidden></div>
+          <div class="pc-tags"><span id="pc-route">Pays holders</span><span id="pc-pair">Paired with MONTRA</span></div>
+          <dl class="pc-kv">
+            <div><dt>Network</dt><dd>Elysium · Montra</dd></div>
+            <div><dt>Trading fee</dt><dd id="pc-fee">1%</dd></div>
+            <div><dt>Anti-snipe</dt><dd id="pc-snipe">Off</dd></div>
+            <div><dt>You get</dt><dd id="pc-buy">No first buy</dd></div>
+            <div><dt>Supply</dt><dd id="pc-supply">1B</dd></div>
+          </dl>
+        </section>
+      </div>
 
-        <label>Display name (optional)
-          <input name="displayName" maxlength="60">
-        </label>
-        <label>Bio (optional)
-          <textarea name="bio" rows="4" maxlength="500"></textarea>
-        </label>
-        <p class="muted small">Detect fills these from Zora, or type them in by hand. Set the token name, ticker and avatar on the right, then launch.</p>
-      </section>
-
-      <!-- STEP 2 -->
-      <section class="panel">
-        <div class="step-h"><span class="n">2</span>REVIEW AND LAUNCH</div>
-
-        <label>Launch on</label>
-        <div class="seg full"><span class="on"><span class="chain-dot"></span>Elysium · Montra Markets</span></div>
-        <input type="hidden" name="chain" value="elysium">
-
-        <div class="avatar-row">
-          <div id="av-prev" class="av lg ph">?</div>
-          <label class="grow">Avatar (image URL)
-            <input name="image" type="url" placeholder="https://…">
-            <small class="muted">PNG/JPG. Filled in automatically from your Zora avatar.</small>
+      <!-- RIGHT: launch settings -->
+      <div class="col-r">
+        <section class="panel">
+          <div class="step-h"><span class="n">2</span>IDENTITY</div>
+          <div class="avatar-row">
+            <div id="av-prev" class="av lg ph">?</div>
+            <label class="grow">Token image (URL)
+              <input name="image" type="url" placeholder="https://…">
+              <small class="muted">Filled in from your Zora avatar. Square looks best.</small>
+            </label>
+          </div>
+          <div class="row2">
+            <label><span class="lh">Name<span class="cnt" data-for="name">0/48</span></span>
+              <input name="name" required maxlength="48" placeholder="e.g. Jesse Coin">
+            </label>
+            <label><span class="lh">Symbol<span class="cnt" data-for="symbol">0/16</span></span>
+              <div class="inp-group"><span class="pre">$</span><input name="symbol" required maxlength="16" placeholder="JESSE" class="upper"></div>
+            </label>
+          </div>
+          <label><span class="lh">Description<span class="cnt" data-for="description">0/600</span></span>
+            <textarea name="description" rows="3" maxlength="600" placeholder="What is this, and why should anyone hold it?"></textarea>
           </label>
-        </div>
+          <div class="row2">
+            <label>Website (optional)<input name="website" placeholder="https://"></label>
+            <label>X / Twitter (optional)<input name="twitter" placeholder="https://x.com/…"></label>
+            <label>Telegram (optional)<input name="telegram" placeholder="https://t.me/…"></label>
+            <label>Discord (optional)<input name="discord" placeholder="https://discord.gg/…"></label>
+          </div>
+        </section>
 
-        <div class="row2">
-          <label>Token name
-            <input name="name" required maxlength="40" placeholder="e.g. Jesse Coin">
-          </label>
-          <label>Ticker
-            <div class="inp-group"><span class="pre">$</span><input name="symbol" required maxlength="10" placeholder="JESSE" class="upper"></div>
-          </label>
-        </div>
-        <label>One-line hook
-          <input name="description" maxlength="120" placeholder="One sentence about your token">
-        </label>
-        <div class="row2">
-          <label>X / Twitter (optional)
-            <input name="twitter" placeholder="@username">
-          </label>
-          <label>Website (optional)
-            <input name="website" placeholder="https://…">
-          </label>
-        </div>
-        <label>Creator wallet on Elysium (public address)
-          <input name="wallet" placeholder="0x…" autocomplete="off">
-          <small class="muted">Filled from your public Zora wallet — make sure you control this address on Elysium.</small>
-        </label>
+        <section class="panel">
+          <div class="step-h"><span class="n">3</span>THE MARKET</div>
+          <label>Paired with</label>
+          <div class="opts" id="pairs"></div>
+          <button type="button" class="link-more left" id="more-pairs">More markets ↓</button>
+          <div class="opts" id="pairs-more" hidden></div>
+          <p class="muted small" id="pair-note"></p>
+          <input type="hidden" name="pair" value="MONTRA">
 
-        <dl class="facts">
-          <div><dt>Network</dt><dd>Elysium</dd></div>
-          <div><dt>Platform</dt><dd>Montra Markets</dd></div>
-          <div><dt>Profile source</dt><dd>Zora</dd></div>
-        </dl>
+          <label>Supply
+            <input name="supply" inputmode="numeric" value="1,000,000,000">
+          </label>
+          <div class="pills" id="supply-pills">
+            <button type="button" data-v="1000000000" class="on">1B</button>
+            <button type="button" data-v="10000000000">10B</button>
+            <button type="button" data-v="100000000000">100B</button>
+            <button type="button" data-v="1000000000000">1T</button>
+          </div>
+          <small class="muted">Whole coins, one billion to one quadrillion.</small>
+        </section>
 
-        <p class="warn">Never enter a seed phrase or private key into any form.</p>
-        <label class="check"><input type="checkbox" name="agree"> I own this profile or have permission to tokenize it.</label>
+        <section class="panel">
+          <div class="step-h"><span class="n">4</span>FEES</div>
+          <label>Who earns them</label>
+          <div class="opts three" id="routes">
+            <button type="button" class="opt on" data-v="holders"><b>Holders</b><small>Everyone holding it, in proportion</small></button>
+            <button type="button" class="opt" data-v="creator"><b>You</b><small>Your wallet, to claim when you like</small></button>
+            <button type="button" class="opt" data-v="split"><b>Split</b><small>Two to four recipients</small></button>
+          </div>
+          <input type="hidden" name="feeRoute" value="holders">
+          <p class="muted small" id="route-note"></p>
 
-        <p id="err" class="err" hidden></p>
-        <button class="btn white lg full" type="submit">Launch profile on Montra Markets →</button>
-        <p class="muted small center">You'll be redirected to montramarkets.xyz to complete the launch.</p>
-      </section>
+          <label id="wallet-wrap">Your wallet (public address)
+            <input name="wallet" placeholder="0x…" autocomplete="off">
+            <small class="muted">Filled from your public Zora wallet — make sure you control this address on Elysium.</small>
+          </label>
+
+          <div id="split" hidden>
+            <div id="split-rows"></div>
+            <div class="split-foot">
+              <button type="button" class="btn dark sm" id="split-add">+ Add recipient</button>
+              <span class="mono small" id="split-total">Total 100%</span>
+            </div>
+          </div>
+
+          <label>Fee per trade</label>
+          <div class="pills" id="fees">
+            <button type="button" data-v="1" class="on">1%</button>
+            <button type="button" data-v="2">2%</button>
+            <button type="button" data-v="3">3%</button>
+            <button type="button" data-v="5">5%</button>
+            <button type="button" data-v="10">10%</button>
+          </div>
+          <input type="hidden" name="fee" value="1">
+          <dl class="fee-break" id="fee-break"></dl>
+        </section>
+
+        <section class="panel">
+          <div class="step-h"><span class="n">5</span>ANTI-SNIPE <em class="opt-tag">Optional</em></div>
+          <label>Charge buys more just after launch</label>
+          <div class="pills" id="snipe">
+            <button type="button" data-v="off" class="on">Off</button>
+            <button type="button" data-v="on">On</button>
+          </div>
+          <input type="hidden" name="antiSnipe" value="off">
+          <div id="snipe-len" hidden>
+            <label>Falls to your fee over</label>
+            <div class="pills" id="snipe-pills">
+              <button type="button" data-v="5s">5s</button>
+              <button type="button" data-v="10s">10s</button>
+              <button type="button" data-v="30s">30s</button>
+              <button type="button" data-v="1m">1m</button>
+              <button type="button" data-v="5m" class="on">5m</button>
+              <button type="button" data-v="15m">15m</button>
+              <button type="button" data-v="30m">30m</button>
+            </div>
+            <input type="hidden" name="antiSnipeDuration" value="5m">
+          </div>
+          <p class="muted small">Buys pay a high rate (up to 99%) that falls to your fee per trade. Sales never pay it, and neither does your first buy. The extra goes to whoever earns the fees.</p>
+        </section>
+
+        <section class="panel">
+          <div class="step-h"><span class="n">6</span>FIRST BUY (DEV BUY) <em class="opt-tag">Optional</em></div>
+          <label>Amount
+            <div class="inp-group"><input name="firstBuy" inputmode="decimal" placeholder="0" autocomplete="off"><span class="suf mono" id="buy-unit">MONTRA</span></div>
+          </label>
+          <div class="pills" id="buy-pills"></div>
+          <p class="muted small">Bought at the opening price, minus the pool's fee. The whole supply starts in the pool, so this is how you start with some. It lands in the launch transaction itself, so no bot gets in first.</p>
+        </section>
+
+        <section class="panel">
+          <p class="warn">Never enter a seed phrase or private key into any form.</p>
+          <label class="check"><input type="checkbox" name="agree"> I own this profile or have permission to tokenize it.</label>
+          <p id="err" class="err" hidden></p>
+          <button class="btn white lg full" type="submit">Launch profile on Montra Markets →</button>
+          <p class="muted small center">You'll be redirected to montramarkets.xyz to sign and complete the launch.</p>
+        </section>
+      </div>
     </form>
   </main>
 
@@ -120,7 +210,7 @@
 
   <footer class="footer slim">
     <div class="foot-legal">
-      <p>Zomo is an independent, third-party interface and not an official Zora product. Transactions may be irreversible and tokens can lose all value.</p>
+      <p>Zomo is an independent, third-party interface and not an official Zora or Montra product. Fee figures mirror Montra's published docs and may change. Transactions may be irreversible and tokens can lose all value.</p>
       <p>© 2026 Zomo</p>
     </div>
   </footer>
