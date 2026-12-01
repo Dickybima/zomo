@@ -17,7 +17,7 @@
 
     <form id="form" class="form" novalidate>
       <h1>Formulir peluncuran token</h1>
-      <p class="muted">Lengkapi detail token. Setelah dikirim, kamu akan diarahkan ke Montra Markets untuk menyelesaikan peluncuran.</p>
+      <p class="muted">Lengkapi detail token. Setelah dikirim, kamu akan diarahkan ke Montra Markets untuk menyelesaikan peluncuran di jaringan Elysium.</p>
 
       <label>Handle Zora
         <input name="handle" required placeholder="mis. jessepollak">
@@ -39,9 +39,7 @@
         </label>
         <label>Jaringan
           <select name="chain">
-            <option value="base" selected>Base</option>
-            <option value="zora">Zora Network</option>
-            <option value="ethereum">Ethereum</option>
+            <option value="elysium" selected>Elysium (Montra Markets)</option>
           </select>
         </label>
       </div>
@@ -56,8 +54,8 @@
           <input name="twitter" placeholder="@username">
         </label>
       </div>
-      <label>Alamat wallet creator (publik)
-        <input name="wallet" placeholder="0x…" pattern="^0x[a-fA-F0-9]{40}$">
+      <label>Alamat wallet Elysium (publik)
+        <input name="wallet" placeholder="0x… (wallet Elysium)" pattern="^0x[a-fA-F0-9]{40}$">
       </label>
       <p class="warn">Jangan pernah memasukkan seed phrase atau private key di formulir mana pun.</p>
       <label class="check"><input type="checkbox" name="agree" required> Saya pemilik profil ini atau memiliki izin untuk men-tokenize-nya.</label>

@@ -1,7 +1,7 @@
 // Konfigurasi utama proyek Zomo
 window.ZOMO_CONFIG = {
-  // Tujuan peluncuran token. Data formulir dikirim sebagai query string.
-  LAUNCH_URL: "https://www.montramarkets.xyz",
+  // Tujuan peluncuran token: Montra Markets (jaringan Elysium). Data formulir dikirim sebagai query string.
+  LAUNCH_URL: "https://montramarkets.xyz",
 
   // Zora public API (dipakai oleh @zoralabs/coins-sdk)
   ZORA_API: "https://api-sdk.zora.engineering",
