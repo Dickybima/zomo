@@ -38,6 +38,7 @@ Edit `js/config.js`:
 
 - `MONTRA_API`, `MONTRA_RPC`, `MONTRA_CHAIN_ID`, `MONTRA_REGISTRY` — Montra endpoints on Elysium. Only the registry address is hard-coded; the factory is read from it.
 - `WALLETCONNECT_PROJECT_ID` — optional (free at https://cloud.reown.com). Adds **WalletConnect** (QR code) to the wallet picker so any mobile wallet can connect. The WalletConnect bundle (`js/vendor/walletconnect/`, Apache-2.0) is only downloaded when someone picks it.
+- `OFFICIAL_TOKEN` — the official $ZOMO contract on Elysium (`0x591d9a84ccf279ef4c8e47ea33733baada488e2e`): shown with live stats on the homepage, in the nav and in every footer.
 - `HIDDEN_TOKENS` — token addresses launched through Zomo to leave out of "Launched with Zomo" (they stay on-chain and on Montra).
 - `BUILDER_CODE` — optional [Montra Builders](https://montramarkets.xyz/docs/builders) code. When set, each launch carries an ERC-8021 suffix and earns 25% of Montra's protocol fee on that token for 90 days.
 - `CREATOR_SOURCES` — which Zora explore lists (and how many 20-creator pages) make up the pool ranked by followers.
