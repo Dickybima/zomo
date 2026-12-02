@@ -204,17 +204,44 @@
   });
   f("image").addEventListener("input", () => { imageFile = null; $("img-note").textContent = "PNG, JPEG, WebP or GIF, up to 2 MB. Square looks best."; });
 
+  // Zora's image CDN sends no CORS headers, so a browser can't read it directly.
+  // Its URLs carry the original IPFS address (base64 in the path); fetch that from gateways that allow browsers.
+  const IPFS_GATEWAYS = ["https://magic.decentralized-content.com/ipfs/", "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
+  function imageCandidates(url) {
+    const out = [url];
+    let cidPath = null;
+    const ipfs = url.match(/^ipfs:\/\/(?:ipfs\/)?(.+)$/i) || url.match(/\/ipfs\/(.+)$/i);
+    if (ipfs) cidPath = ipfs[1];
+    const b64 = url.match(/choicecdn\.com\/.*\/([A-Za-z0-9+/_-]{20,}={0,2})$/);
+    if (!cidPath && b64) {
+      try {
+        const orig = atob(b64[1].replace(/-/g, "+").replace(/_/g, "/"));
+        if (/^https?:\/\//.test(orig)) out.push(orig);
+        const m = orig.match(/\/ipfs\/(.+)$/i) || orig.match(/^ipfs:\/\/(.+)$/i);
+        if (m) cidPath = m[1];
+      } catch (_) {}
+    }
+    if (cidPath) IPFS_GATEWAYS.forEach((g) => out.push(g + cidPath));
+    return [...new Set(out)].filter((u) => !/^ipfs:/i.test(u));
+  }
+  async function fetchImage(u) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(u, { mode: "cors", signal: ctl.signal });
+      if (!r.ok) throw new Error(r.status);
+      const b = await r.blob();
+      if (!b.size || (b.type && !b.type.startsWith("image/"))) throw new Error("not an image");
+      return b;
+    } finally { clearTimeout(timer); }
+  }
   async function imageBlob() {
     if (imageFile) return imageFile;
     const url = f("image").value.trim();
     if (!url) throw new Error("Add a token image: upload one, or detect your Zora profile to use its avatar.");
-    try {
-      const r = await fetch(url, { mode: "cors" });
-      if (!r.ok) throw new Error();
-      return await r.blob();
-    } catch {
-      throw new Error("Couldn't download the image from that URL. Please upload the image file instead.");
+    for (const u of imageCandidates(url)) {
+      try { return await fetchImage(u); } catch (e) { console.warn("image source failed:", u, e.message || e); }
     }
+    throw new Error("Couldn't download the image from that URL. Please upload the image file instead (Upload image).");
   }
 
   // ---- preview ----
@@ -377,10 +404,13 @@
 
     try {
       if (!M) M = await window.montraReady;
+      // get the image first, so a failed download is reported on the image step, not the wallet one
+      onStep("image", "active");
+      const blob = await imageBlob();
+      document.querySelector('#m-steps li[data-k="image"]').className = "";
       onStep("wallet", "active");
       await connectWallet();
       split = split.map((r) => ({ ...r, to: r.to || M.account }));
-      const blob = await imageBlob();
       const res = await M.launch({
         name: data.name, symbol: data.symbol, description: data.description, imageBlob: blob,
         links: { website: data.website, twitter: data.twitter, telegram: data.telegram, discord: data.discord },
