@@ -218,6 +218,10 @@
   // ---------- nav buttons: [data-wallet-btn] ----------
   let menu = null;
   function renderButtons() {
+    document.querySelectorAll("[data-wallet-launches]").forEach((a) => {
+      a.href = state.account ? `https://montramarkets.xyz/wallet/${state.account.toLowerCase()}` : "https://montramarkets.xyz/portfolio";
+    });
+    document.querySelectorAll("[data-wallet-open]").forEach((a) => { a.textContent = state.account ? short(state.account) : "Connect wallet"; });
     document.querySelectorAll("[data-wallet-btn]").forEach((b) => {
       if (state.account) {
         b.innerHTML = `${state.icon ? `<img class="wl-mini" src="${escAttr(state.icon)}" alt="">` : `<span class="wl-dot"></span>`}${short(state.account)}`;
@@ -240,7 +244,7 @@
       <button type="button" data-a="disconnect" class="danger">Disconnect</button>`;
     document.body.appendChild(menu);
     const r = btn.getBoundingClientRect();
-    menu.style.top = r.bottom + 8 + "px";
+    if (r.bottom + 300 > innerHeight) menu.style.bottom = innerHeight - r.top + 8 + "px"; else menu.style.top = r.bottom + 8 + "px";
     menu.style.right = Math.max(12, innerWidth - r.right) + "px";
     menu.addEventListener("click", async (e) => {
       const a = e.target.closest("[data-a]");
@@ -254,6 +258,7 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-wallet-btn]");
     if (b) { e.preventDefault(); state.account ? toggleMenu(b) : open().catch(() => {}); return; }
+    if (e.target.closest("[data-wallet-open]")) { e.preventDefault(); state.account ? toggleMenu(e.target.closest("[data-wallet-open]")) : open().catch(() => {}); return; }
     if (menu && !e.target.closest(".wl-menu")) { menu.remove(); menu = null; }
   });
   addEventListener("resize", () => { if (menu) { menu.remove(); menu = null; } });
