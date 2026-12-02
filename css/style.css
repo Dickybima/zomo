@@ -510,3 +510,14 @@ input:focus,textarea:focus,.inp-group:focus-within{border-color:rgba(47,107,255,
 .wl-menu button:hover,.wl-menu a:hover{background:rgba(255,255,255,.05)}
 .wl-menu .danger{color:#fca5a5}
 @media (max-width:760px){.hide-s{display:none}[data-wallet-btn]{min-width:0}}
+
+/* real logos: Zomo orb + Elysium */
+.chain-logo{width:18px;height:18px;border-radius:50%}
+.b-ic.img{background:none;border-radius:50%;object-fit:cover;opacity:1}
+.bridge{align-items:flex-start}
+.bridge .node{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bridge .node span{font:600 13px Inter,sans-serif;color:var(--muted);letter-spacing:.02em}
+.bridge .ic{width:88px;height:88px;border-radius:50%;object-fit:cover;background:none}
+.bridge .zomo{box-shadow:0 0 60px -4px rgba(47,107,255,.85),0 0 0 1px rgba(255,255,255,.08)}
+.bridge .ely{box-shadow:0 0 60px -4px rgba(56,182,214,.75),0 0 0 1px rgba(255,255,255,.08)}
+.bridge .line{margin-top:43px;background:linear-gradient(90deg,#2f6bff,#38b6d6)}
