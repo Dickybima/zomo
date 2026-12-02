@@ -207,6 +207,20 @@
   // Zora's image CDN sends no CORS headers, so a browser can't read it directly.
   // Its URLs carry the original IPFS address (base64 in the path); fetch that from gateways that allow browsers.
   const IPFS_GATEWAYS = ["https://magic.decentralized-content.com/ipfs/", "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
+  // the IPFS path (cid[/file]) behind a Zora avatar URL, if there is one
+  function ipfsPathOf(url) {
+    const ipfs = url.match(/^ipfs:\/\/(?:ipfs\/)?(.+)$/i) || url.match(/\/ipfs\/([^?#]+)/i);
+    if (ipfs) return ipfs[1];
+    const b64 = url.match(/choicecdn\.com\/.*\/([A-Za-z0-9+/_-]{20,}={0,2})$/);
+    if (b64) {
+      try {
+        const orig = atob(b64[1].replace(/-/g, "+").replace(/_/g, "/"));
+        const m = orig.match(/\/ipfs\/([^?#]+)/i) || orig.match(/^ipfs:\/\/([^?#]+)/i);
+        if (m) return m[1];
+      } catch (_) {}
+    }
+    return null;
+  }
   function imageCandidates(url) {
     const out = [url];
     let cidPath = null;
@@ -405,14 +419,21 @@
     try {
       if (!M) M = await window.montraReady;
       // get the image first, so a failed download is reported on the image step, not the wallet one
-      onStep("image", "active");
-      const blob = await imageBlob();
-      document.querySelector('#m-steps li[data-k="image"]').className = "";
+      // A Zora avatar already lives on IPFS: name it directly instead of uploading a copy
+      // (Montra's upload route is rate-limited). Uploaded files still go through the upload.
+      const ipfsPath = !imageFile ? ipfsPathOf(f("image").value.trim()) : null;
+      let blob = null;
+      if (!ipfsPath) {
+        onStep("image", "active");
+        blob = await imageBlob();
+        document.querySelector('#m-steps li[data-k="image"]').className = "";
+      }
       onStep("wallet", "active");
       await connectWallet();
       split = split.map((r) => ({ ...r, to: r.to || M.account }));
       const res = await M.launch({
         name: data.name, symbol: data.symbol, description: data.description, imageBlob: blob,
+        imageUri: ipfsPath ? "ipfs://" + ipfsPath : null,
         links: { website: data.website, twitter: data.twitter, telegram: data.telegram, discord: data.discord },
         pair: data.pair, feePct: Number(data.fee),
         snipeWindow: data.antiSnipe === "on" ? Number(data.antiSnipeDuration) : 0,

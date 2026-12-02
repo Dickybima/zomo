@@ -188,15 +188,31 @@ async function posted(r) {
 // Montra's upload routes accept browsers only from its own site (CORS), so on our domain the
 // uploads go through our relay (/api/montra/*, Vercel Edge Functions). Without a relay
 // (local preview, or another host), fall back to Montra directly.
-async function postUpload(path, init) {
+async function postUploadOnce(path, init) {
   const relay = cfg.UPLOAD_RELAY;
   if (relay) {
     try {
       const r = await fetch(relay + path, init);
-      if (r.status !== 404 && r.status !== 405) return posted(r);
+      if (![404, 405, 501].includes(r.status)) return posted(r); // no relay on this host
     } catch (_) { /* relay unreachable: try Montra directly */ }
   }
   return posted(await fetch(cfg.MONTRA_API + "/api/metadata" + (path === "/image" ? "/image" : ""), init));
+}
+
+// Montra answers "busy" / 429 when its upload route is rate-limited: wait and retry a few times
+async function postUpload(path, init) {
+  const waits = [2500, 6000, 12000];
+  for (let i = 0; ; i++) {
+    try { return await postUploadOnce(path, init); }
+    catch (e) {
+      const busy = /busy|rate|limit|too many|try again/i.test(e.message || "");
+      if (!busy || i >= waits.length) {
+        if (busy) throw new Error("Montra's upload service is busy right now. Wait a minute and press Try again.");
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, waits[i]));
+    }
+  }
 }
 
 async function uploadImage(blob) {
@@ -279,7 +295,7 @@ async function launch(opts, onStep = () => {}) {
     }
   });
 
-  const image = await step("image", () => uploadImage(opts.imageBlob));
+  const image = await step("image", () => (opts.imageUri ? Promise.resolve({ uri: opts.imageUri }) : uploadImage(opts.imageBlob)));
   const links = opts.links || {};
   const meta = await step("metadata", () => uploadMetadata({
     name: opts.name, symbol: opts.symbol, description: opts.description || "", image: image.uri,
