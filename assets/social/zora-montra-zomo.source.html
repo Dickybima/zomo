@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#060608;font-family:Inter,sans-serif;color:#f4f4f5;-webkit-font-smoothing:antialiased}
+.s{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(ellipse 55% 60% at 50% 42%,rgba(47,107,255,.20),transparent 70%),radial-gradient(ellipse 40% 60% at 0% 100%,rgba(184,88,42,.16),transparent 60%),radial-gradient(ellipse 40% 60% at 100% 0%,rgba(47,107,255,.14),transparent 60%),#060608}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 60% 60% at 50% 45%,#000 20%,transparent 75%)}
+.brand{position:absolute;left:90px;top:78px;display:flex;align-items:center;gap:14px;color:#e4e4e7;font-weight:600;font-size:20px;letter-spacing:.42em}
+.brand img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 24px -2px rgba(47,107,255,.8)}
+.row{position:absolute;left:0;right:0;top:200px;display:flex;align-items:flex-start;justify-content:center;gap:56px}
+.item{display:flex;flex-direction:column;align-items:center;gap:26px;width:280px}
+.logo{width:230px;height:230px;display:grid;place-items:center;position:relative}
+.logo img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.zora img{box-shadow:0 30px 70px -18px rgba(47,107,255,.7)}
+.montra img{border-radius:52px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px -20px rgba(0,0,0,.9)}
+.zomo{width:270px;height:270px;margin-top:-20px}
+.zomo::before{content:"";position:absolute;inset:-70px;border-radius:50%;background:radial-gradient(circle,rgba(47,107,255,.55),transparent 62%)}
+.zomo::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(111,134,255,.4)}
+.zomo img{position:relative;box-shadow:0 40px 90px -10px rgba(47,107,255,.95),0 0 120px -20px rgba(233,166,228,.6)}
+.name{font-size:38px;font-weight:700;letter-spacing:-.03em}
+.zomo + .name{background:linear-gradient(90deg,#6f8dff,#c9b6ff 55%,#f0b8e8);-webkit-background-clip:text;color:transparent}
+.role{margin-top:-18px;font:500 16px "JetBrains Mono",monospace;color:#6b6b76;letter-spacing:.04em}
+.op{align-self:flex-start;margin-top:82px;font-size:64px;font-weight:300;color:#52525b;width:40px;text-align:center}
+.op.eq{color:#9fb2ff}
+.handles{position:absolute;left:0;right:0;bottom:92px;display:flex;justify-content:center;gap:18px}
+.h{display:flex;align-items:center;gap:12px;padding:14px 24px 14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:rgba(16,16,22,.85);font-size:26px;font-weight:600;letter-spacing:-.01em}
+.h img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.h .sq{border-radius:10px}
+.h svg{width:22px;height:22px;color:#a1a1aa}
+.h.me{border-color:transparent;background:linear-gradient(#11111a,#11111a) padding-box,linear-gradient(120deg,#2f6bff,#e9a6e4) border-box;box-shadow:0 18px 50px -20px rgba(47,107,255,.8)}
+</style></head><body><div class="s"><div class="grid"></div>
+<div class="brand"><img src="../logo-128.png" alt="">ZOMO</div>
+<div class="row">
+  <div class="item"><div class="logo zora"><img src="../brand/partners/zora.png" alt=""></div><div class="name">Zora</div><div class="role">profiles</div></div>
+  <div class="op">×</div>
+  <div class="item"><div class="logo montra"><img src="../brand/partners/montra.svg" alt=""></div><div class="name">Montra</div><div class="role">markets</div></div>
+  <div class="op eq">=</div>
+  <div class="item"><div class="logo zomo"><img src="../brand/orb-1056.png" alt=""></div><div class="name">Zomo</div><div class="role">your profile, now a market</div></div>
+</div>
+<div class="handles">
+  <div class="h"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><img src="../brand/partners/zora.png" alt="">@Zora</div>
+  <div class="h"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><img class="sq" src="../brand/partners/montra.svg" alt="">@montraXYZ</div>
+  <div class="h me"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><img src="../brand/orb-1056.png" alt="">@Zomopad</div>
+</div>
+</div></body></html>
