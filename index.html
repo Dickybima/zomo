@@ -174,14 +174,17 @@
     </section>
 
     <!-- LAUNCHED -->
-    <section class="sec">
+    <section class="sec" id="launched">
       <div class="sec-head">
         <div>
+          <p class="eyebrow">Live on Montra</p>
           <h2 class="mid">Launched with Zomo</h2>
-          <p class="muted">Profile tokens live on Montra Markets, on the Elysium network.</p>
+          <p class="muted" id="launched-sub">Profile tokens live on Montra Markets, on the Elysium network.</p>
         </div>
+        <a class="muted hov" id="launched-all" href="https://montramarkets.xyz/" target="_blank" rel="noopener" hidden>See all on Montra →</a>
       </div>
-      <div class="empty reveal"><img class="empty-ic" src="assets/logo-128.png" alt="">
+      <div class="launched-grid" id="launched-grid" hidden></div>
+      <div class="empty reveal" id="launched-empty"><img class="empty-ic" src="assets/logo-128.png" alt="">
         <p class="muted">No profiles launched yet. Be the first.</p>
         <a class="btn white" href="launch.html">Launch my profile →</a>
       </div>
@@ -231,6 +234,7 @@
   <script src="js/api.js"></script>
   <script src="js/wallet.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/launched.js"></script>
   <script src="js/fx.js"></script>
 </body>
 </html>

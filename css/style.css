@@ -558,3 +558,21 @@ input:focus,textarea:focus,.inp-group:focus-within{border-color:rgba(47,107,255,
 .legal ul{padding-left:20px;margin:8px 0}
 .legal a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3)}
 .legal .note{padding:14px 16px;border-radius:14px;border:1px dashed var(--line2);background:rgba(255,255,255,.02);color:var(--muted);font-size:14px}
+
+/* launched with zomo */
+.launched-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.lcard{position:relative;display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:var(--r);border:1px solid var(--line);background:rgba(14,14,18,.82);transition:border-color .2s,transform .2s,box-shadow .2s;animation:rowin .45s both}
+.lcard:hover{border-color:rgba(111,134,255,.55);transform:translateY(-3px);box-shadow:0 24px 50px -24px rgba(47,107,255,.6)}
+.lc-top{display:flex;align-items:center;gap:12px;min-width:0}
+.lc-top b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-top small{font-size:12px}
+.lc-img{width:46px;height:46px;border-radius:14px;object-fit:cover;flex-shrink:0;background:var(--panel2)}
+.lc-time{font-size:12px;white-space:nowrap;align-self:flex-start}
+.lc-mc{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lc-mc .muted{font-size:12px;width:100%}
+.lc-mc b{font-size:24px;letter-spacing:-.02em}
+.lc-ch{font:600 13px var(--mono)}
+.lc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.lc-tags span{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:2px 8px}
+.lc-tags span:empty{display:none}
+.lc-cta{font-size:13px;font-weight:600;color:#9fb2ff}
