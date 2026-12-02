@@ -521,3 +521,13 @@ input:focus,textarea:focus,.inp-group:focus-within{border-color:rgba(47,107,255,
 .bridge .zomo{box-shadow:0 0 60px -4px rgba(47,107,255,.85),0 0 0 1px rgba(255,255,255,.08)}
 .bridge .ely{box-shadow:0 0 60px -4px rgba(56,182,214,.75),0 0 0 1px rgba(255,255,255,.08)}
 .bridge .line{margin-top:43px;background:linear-gradient(90deg,#2f6bff,#38b6d6)}
+
+/* X / Twitter links */
+.x-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line2);background:rgba(24,24,30,.7);color:var(--muted);transition:color .2s,border-color .2s}
+.x-btn:hover{color:var(--text);border-color:#52525b}
+.x-pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:600 14px Inter,sans-serif;transition:border-color .2s}
+.x-pill:hover{border-color:var(--g2)}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:none!important}
+.x-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.x-link:hover{color:var(--text)}
+@media (max-width:760px){.x-btn{display:none}}
