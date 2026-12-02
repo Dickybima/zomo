@@ -7,7 +7,7 @@ window.ZOMO_CONFIG = {
   MONTRA_REGISTRY: "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7", // the one hard-coded address; the rest is read from it
   // Optional Montra Builders code (register at https://montramarkets.xyz/builders/join).
   // When set, every launch is tagged (ERC-8021) and earns 25% of Montra's protocol fee on that token for 90 days.
-  BUILDER_CODE: "",
+  BUILDER_CODE: "zomo",
 
   // Optional WalletConnect / Reown project id (free at https://cloud.reown.com).
   // When set, the wallet picker adds "WalletConnect" so any mobile wallet can connect by QR code.
