@@ -9,6 +9,10 @@ window.ZOMO_CONFIG = {
   // When set, every launch is tagged (ERC-8021) and earns 25% of Montra's protocol fee on that token for 90 days.
   BUILDER_CODE: "",
 
+  // Optional WalletConnect / Reown project id (free at https://cloud.reown.com).
+  // When set, the wallet picker adds "WalletConnect" so any mobile wallet can connect by QR code.
+  WALLETCONNECT_PROJECT_ID: "",
+
   // Zora public API (the same one used by @zoralabs/coins-sdk)
   ZORA_API: "https://api-sdk.zora.engineering",
   // Optional: your Zora API key for higher rate limits

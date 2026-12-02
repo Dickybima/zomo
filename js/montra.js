@@ -151,7 +151,7 @@ async function connect(p) {
   account = getAddress(addr);
   await ensureChain(provider);
   walletClient = createWalletClient({ account, chain: elysium, transport: custom(provider) });
-  provider.on && provider.on("accountsChanged", (a) => { account = a[0] ? getAddress(a[0]) : null; window.dispatchEvent(new CustomEvent("montra:account", { detail: account })); });
+  if (provider.on && !provider.__montra) provider.__montra = true, provider.on("accountsChanged", (a) => { account = a[0] ? getAddress(a[0]) : null; window.dispatchEvent(new CustomEvent("montra:account", { detail: account })); });
   return account;
 }
 

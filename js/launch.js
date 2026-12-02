@@ -284,37 +284,21 @@
   $("detect").addEventListener("click", () => detect(true));
   f("handle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); detect(true); } });
 
-  // ---- wallet ----
+  // ---- wallet (picker lives in js/wallet.js) ----
   function setConnected(addr) {
-    const btn = $("connect");
-    btn.textContent = addr ? short(addr) : "Connect wallet";
-    btn.classList.toggle("glow", !addr);
-    btn.classList.toggle("dark", !!addr);
     const first = document.querySelector(".split-row .sp-addr");
     if (addr && first && !first.value) first.value = addr;
   }
-  function chooseWallet() {
-    return new Promise((resolve, reject) => {
-      const list = M.wallets();
-      if (list.length <= 1) return list[0] ? resolve(list[0].provider) : reject(Object.assign(new Error("No wallet found in this browser. Install MetaMask or Rabby (or open this page in your wallet app's browser), then reload."), { code: "no-wallet" }));
-      $("wallet-list").innerHTML = list.map((w, i) => `<button type="button" class="wallet-opt" data-i="${i}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ""}<b>${esc(w.name)}</b></button>`).join("");
-      $("wallet-modal").hidden = false;
-      const done = (fn) => { $("wallet-modal").hidden = true; $("wallet-list").onclick = null; $("wallet-cancel").onclick = null; fn(); };
-      $("wallet-list").onclick = (e) => { const b = e.target.closest(".wallet-opt"); if (b) done(() => resolve(list[b.dataset.i].provider)); };
-      $("wallet-cancel").onclick = () => done(() => reject(Object.assign(new Error("Wallet connection cancelled."), { code: 4001 })));
-    });
-  }
+  // Pick a wallet (or reuse the connected one), then hand it to Montra, which switches it to Elysium
   async function connectWallet() {
+    const w = await ZomoWallet.ensure();
     if (!M) M = await window.montraReady;
-    const p = await chooseWallet();
-    const addr = await M.connect(p);
+    const addr = await M.connect(w.provider);
     setConnected(addr);
     return addr;
   }
-  $("connect").addEventListener("click", async () => {
-    try { await connectWallet(); } catch (e) { if (e.code !== 4001) alert(M ? M.explain(e) : e.message); }
-  });
-  window.addEventListener("montra:account", (e) => setConnected(e.detail));
+  window.addEventListener("zomo:wallet", (e) => setConnected(e.detail.account));
+  ZomoWallet.ready.then(() => setConnected(ZomoWallet.state.account));
 
   // ---- init ----
   f("pair").value = "MONTRA";
@@ -393,7 +377,8 @@
 
     try {
       if (!M) M = await window.montraReady;
-      if (!M.account) { onStep("wallet", "active"); await connectWallet(); }
+      onStep("wallet", "active");
+      await connectWallet();
       split = split.map((r) => ({ ...r, to: r.to || M.account }));
       const blob = await imageBlob();
       const res = await M.launch({

@@ -12,7 +12,7 @@ A static site for tokenizing Zora profiles and launching them on **Montra Market
    6. **First buy / dev buy** (optional) — amount in the paired asset.
    A live preview card summarises the launch.
 3. **Launch on Montra, directly from the user's wallet** (`js/montra.js`), following [Montra's build docs](https://montramarkets.xyz/docs/build#launch-a-token):
-   1. Connect an injected wallet (EIP-6963 / `window.ethereum`) and switch it to **Elysium** (chain 99901) with the Montra RPC.
+   1. Connect a wallet from the picker (`js/wallet.js`: installed wallets via EIP-6963, popular wallets with mobile deep links / install links, WalletConnect when configured) and switch it to **Elysium** (chain 99901) with the Montra RPC.
    2. Check the wallet has HYPE on Elysium for gas (and the first buy); otherwise point to Montra's bridge.
    3. Upload the token image and metadata to Montra's API (`/api/metadata/image`, `/api/metadata`).
    4. Pick the factory row (`configId`) matching pair + fee tier + anti-snipe window from the live menu (read via Multicall3, cached 30 min).
@@ -35,6 +35,7 @@ Open http://localhost:8080.
 Edit `js/config.js`:
 
 - `MONTRA_API`, `MONTRA_RPC`, `MONTRA_CHAIN_ID`, `MONTRA_REGISTRY` — Montra endpoints on Elysium. Only the registry address is hard-coded; the factory is read from it.
+- `WALLETCONNECT_PROJECT_ID` — optional (free at https://cloud.reown.com). Adds **WalletConnect** (QR code) to the wallet picker so any mobile wallet can connect. The WalletConnect bundle (`js/vendor/walletconnect/`, Apache-2.0) is only downloaded when someone picks it.
 - `BUILDER_CODE` — optional [Montra Builders](https://montramarkets.xyz/docs/builders) code. When set, each launch carries an ERC-8021 suffix and earns 25% of Montra's protocol fee on that token for 90 days.
 - `CREATOR_SOURCES` — which Zora explore lists (and how many 20-creator pages) make up the pool ranked by followers.
 - `ZORA_API_KEY` — optional Zora API key for higher rate limits.

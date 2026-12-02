@@ -29,7 +29,7 @@
       </nav>
       <div class="nav-r">
         <span class="chip"><span class="chain-dot"></span>Elysium</span>
-        <button type="button" id="connect" class="btn glow">Connect wallet</button>
+        <button type="button" id="connect" class="btn glow" data-wallet-btn>Connect wallet</button>
       </div>
     </div>
   </header>
@@ -235,14 +235,6 @@
     </div>
   </div>
 
-  <div id="wallet-modal" class="modal" hidden>
-    <div class="box">
-      <h3>Connect a wallet</h3>
-      <p class="muted small">Pick the wallet to launch from. It will be switched to Elysium (chain 99901) with Montra's RPC.</p>
-      <div id="wallet-list" class="wallet-list"></div>
-      <button type="button" class="btn dark full" id="wallet-cancel">Cancel</button>
-    </div>
-  </div>
 
   <footer class="footer slim">
     <div class="foot-legal">
@@ -256,6 +248,7 @@
   <script type="module" src="js/montra.js"></script>
   <script src="js/util.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/wallet.js"></script>
   <script src="js/launch.js"></script>
   <script src="js/fx.js"></script>
 </body>
