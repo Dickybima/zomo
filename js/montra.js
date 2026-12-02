@@ -185,15 +185,27 @@ async function posted(r) {
   return body;
 }
 
+// Montra's upload routes accept browsers only from its own site (CORS), so on our domain the
+// uploads go through our relay (/api/montra/*, Vercel Edge Functions). Without a relay
+// (local preview, or another host), fall back to Montra directly.
+async function postUpload(path, init) {
+  const relay = cfg.UPLOAD_RELAY;
+  if (relay) {
+    try {
+      const r = await fetch(relay + path, init);
+      if (r.status !== 404 && r.status !== 405) return posted(r);
+    } catch (_) { /* relay unreachable: try Montra directly */ }
+  }
+  return posted(await fetch(cfg.MONTRA_API + "/api/metadata" + (path === "/image" ? "/image" : ""), init));
+}
+
 async function uploadImage(blob) {
   const b = await toUploadable(blob);
-  return posted(await fetch(cfg.MONTRA_API + "/api/metadata/image", { method: "POST", headers: { "content-type": b.type }, body: b }));
+  return postUpload("/image", { method: "POST", headers: { "content-type": b.type }, body: b });
 }
 
 async function uploadMetadata(doc) {
-  return posted(await fetch(cfg.MONTRA_API + "/api/metadata", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(doc),
-  }));
+  return postUpload("/metadata", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(doc) });
 }
 
 // ---------- builder attribution (ERC-8021) ----------

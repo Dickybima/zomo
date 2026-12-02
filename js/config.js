@@ -4,6 +4,8 @@ window.ZOMO_CONFIG = {
   MONTRA_API: "https://api.montramarkets.xyz",
   MONTRA_RPC: "https://rpc.montramarkets.xyz",
   MONTRA_CHAIN_ID: 99901,
+  // Our relay for Montra's upload API (api/montra/*.js, deployed as Vercel Edge Functions).
+  UPLOAD_RELAY: "/api/montra",
   MONTRA_REGISTRY: "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7", // the one hard-coded address; the rest is read from it
   // Optional Montra Builders code (register at https://montramarkets.xyz/builders/join).
   // When set, every launch is tagged (ERC-8021) and earns 25% of Montra's protocol fee on that token for 90 days.
