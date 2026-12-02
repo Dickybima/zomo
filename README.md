@@ -9,7 +9,7 @@ A static site for tokenizing Zora profiles and launching them on **Montra Market
    3. **The market** — pair (MONTRA, KNTQ, HYPE, plus index/stock/leveraged markets) and supply (1B–1 quadrillion).
    4. **Fees** — who earns them (Holders / You / Split between 2–4 recipients) and fee per trade (1, 2, 3, 5, 10%) with the per-trade breakdown from Montra's docs.
    5. **Anti-snipe** (optional) — off/on, falling to the trade fee over 5s–30m.
-   6. **First buy / dev buy** (optional) — amount in the paired asset.
+   6. **First buy** (optional) — amount in the paired asset.
    A live preview card summarises the launch.
 3. **Launch on Montra, directly from the user's wallet** (`js/montra.js`), following [Montra's build docs](https://montramarkets.xyz/docs/build#launch-a-token):
    1. Connect a wallet from the picker (`js/wallet.js`: installed wallets via EIP-6963, popular wallets with mobile deep links / install links, WalletConnect when configured) and switch it to **Elysium** (chain 99901) with the Montra RPC.

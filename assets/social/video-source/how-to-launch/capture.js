@@ -104,7 +104,7 @@ const scenes = [];
   await p.click('#snipe button[data-v=on]'); await p.waitForTimeout(300);
   await p.click('#snipe-pills button[data-v="30"]'); await p.waitForTimeout(500);
   await shot('snipe', '.col-r .panel >> nth=3', '#snipe-pills button[data-v="30"]');
-  // 8 dev buy 0.5 HYPE
+  // 8 first buy 0.5 HYPE
   await p.locator('.col-r .panel').nth(4).evaluate((el) => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
   await p.click('#buy-pills button[data-v="0.5"]'); await p.waitForTimeout(500);
   await shot('devbuy', '.col-r .panel >> nth=4', '#buy-pills button[data-v="0.5"]');
