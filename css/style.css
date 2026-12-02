@@ -576,3 +576,5 @@ input:focus,textarea:focus,.inp-group:focus-within{border-color:rgba(47,107,255,
 .lc-tags span{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:8px;padding:2px 8px}
 .lc-tags span:empty{display:none}
 .lc-cta{font-size:13px;font-weight:600;color:#9fb2ff}
+.b-ic.img.sq{border-radius:6px}
+.brands .b-ic.img{width:22px;height:22px;opacity:.85}
