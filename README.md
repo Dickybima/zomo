@@ -22,6 +22,8 @@ A static site for tokenizing Zora profiles and launching them on **Montra Market
 
    The token, its locked pool and the first buy are created in that one transaction, so it shows up on Montra like any other launch.
 
+4. **Portfolio (`portfolio.html`)** — after connecting a wallet: portfolio value, HYPE on Elysium, holdings, the wallet's launches, creator fees / holder rewards (claimed on Montra) and recent trades, from Montra's public API. `?address=0x…` shows any wallet read-only.
+
 ## Run locally
 
 ```bash
@@ -36,6 +38,7 @@ Edit `js/config.js`:
 
 - `MONTRA_API`, `MONTRA_RPC`, `MONTRA_CHAIN_ID`, `MONTRA_REGISTRY` — Montra endpoints on Elysium. Only the registry address is hard-coded; the factory is read from it.
 - `WALLETCONNECT_PROJECT_ID` — optional (free at https://cloud.reown.com). Adds **WalletConnect** (QR code) to the wallet picker so any mobile wallet can connect. The WalletConnect bundle (`js/vendor/walletconnect/`, Apache-2.0) is only downloaded when someone picks it.
+- `HIDDEN_TOKENS` — token addresses launched through Zomo to leave out of "Launched with Zomo" (they stay on-chain and on Montra).
 - `BUILDER_CODE` — optional [Montra Builders](https://montramarkets.xyz/docs/builders) code. When set, each launch carries an ERC-8021 suffix and earns 25% of Montra's protocol fee on that token for 90 days.
 - `CREATOR_SOURCES` — which Zora explore lists (and how many 20-creator pages) make up the pool ranked by followers.
 - `ZORA_API_KEY` — optional Zora API key for higher rate limits.

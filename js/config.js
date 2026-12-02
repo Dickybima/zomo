@@ -10,6 +10,11 @@ window.ZOMO_CONFIG = {
   // Optional Montra Builders code (register at https://montramarkets.xyz/builders/join).
   // When set, every launch is tagged (ERC-8021) and earns 25% of Montra's protocol fee on that token for 90 days.
   BUILDER_CODE: "zomo",
+  // Tokens launched through Zomo that the site should not show in "Launched with Zomo" (lowercase addresses).
+  // They still exist on-chain and on Montra; this only hides them here.
+  HIDDEN_TOKENS: [
+    "0xb4bcb537659218b3dc722a9e25f6290cb1169315", // $DOODLES, a test launch
+  ],
 
   // Optional WalletConnect / Reown project id (free at https://cloud.reown.com).
   // When set, the wallet picker adds "WalletConnect" so any mobile wallet can connect by QR code.

@@ -41,21 +41,24 @@
   }
 
   async function load() {
-    const r = await fetch(`${API}/api/builders/${encodeURIComponent(code)}/launches?limit=${LIMIT}`);
+    const r = await fetch(`${API}/api/builders/${encodeURIComponent(code)}/launches?limit=${LIMIT + (cfg.HIDDEN_TOKENS || []).length}`);
     if (!r.ok) return; // code not registered yet, or API busy: keep the empty state
     const data = await r.json();
-    const launches = (data.launches || []).filter((l) => l.token);
+    const hidden = new Set((cfg.HIDDEN_TOKENS || []).map((a) => a.toLowerCase()));
+    const all = (data.launches || []).filter((l) => l.token);
+    const launches = all.filter((l) => !hidden.has(l.token.toLowerCase()));
+    const hiddenHere = all.length - launches.length;
     if (!launches.length) return;
     const tokens = await Promise.all(launches.map((l) =>
       fetch(`${API}/api/tokens/${l.token.toLowerCase()}`).then((x) => (x.ok ? x.json() : null)).catch(() => null)));
-    $("launched-grid").innerHTML = launches.map((l, i) => card(l, tokens[i], i)).join("");
+    $("launched-grid").innerHTML = launches.slice(0, LIMIT).map((l, i) => card(l, tokens[i], i)).join("");
     $("launched-grid").hidden = false;
     $("launched-empty").hidden = true;
-    const total = data.total || launches.length;
+    const total = Math.max(launches.length, (data.total || launches.length) - hiddenHere);
     $("launched-sub").textContent = `${total} profile token${total === 1 ? "" : "s"} launched through Zomo, live on Montra Markets.`;
-    const all = $("launched-all");
-    all.href = `https://montramarkets.xyz/builders/${encodeURIComponent(code)}`;
-    all.hidden = false;
+    const seeAll = $("launched-all");
+    seeAll.href = `https://montramarkets.xyz/builders/${encodeURIComponent(code)}`;
+    seeAll.hidden = false;
   }
   load().catch((e) => console.warn("launched:", e));
 })();
